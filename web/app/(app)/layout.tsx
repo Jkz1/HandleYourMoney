@@ -1,0 +1,113 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { User } from "@/lib/types";
+import { MasterProvider } from "@/components/master";
+import { ToastProvider, Loading, Wordmark } from "@/components/ui";
+import { QuickAdd } from "@/components/quickadd";
+
+const NAV = [
+  { href: "/", label: "Dashboard", group: "Harian" },
+  { href: "/transactions", label: "Transaksi", group: "Harian" },
+  { href: "/accounts", label: "Akun", group: "Harian" },
+  { href: "/budgets", label: "Anggaran", group: "Rencana" },
+  { href: "/recurring", label: "Berulang", group: "Rencana" },
+  { href: "/goals", label: "Target", group: "Rencana" },
+  { href: "/debts", label: "Utang & Piutang", group: "Rencana" },
+  { href: "/reports", label: "Laporan", group: "Catatan" },
+  { href: "/categories", label: "Kategori", group: "Catatan" },
+  { href: "/settings", label: "Pengaturan", group: "Catatan" },
+];
+const GROUPS = ["Harian", "Rencana", "Catatan"];
+
+const MOBILE = ["/", "/transactions", "/budgets", "/reports"];
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
+  const path = (usePathname() || "/").replace(/\/$/, "") || "/";
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    api<User>("/auth/me").then(setUser).catch(() => router.replace("/login"));
+  }, [router]);
+  useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menu]);
+
+  if (!user) return <div className="flex min-h-screen items-center justify-center"><Loading /></div>;
+
+  const link = (n: (typeof NAV)[number], extra = "") => {
+    const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+    return (
+      <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+        className={`block rounded-md px-3 py-2 text-sm transition ${extra} ${active ? "bg-slate-900 font-semibold text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+        {n.label}
+      </Link>
+    );
+  };
+  const groups = () => GROUPS.map((g) => (
+    <div key={g} className="mb-4">
+      <div className="mb-1 px-3 font-display text-sm italic text-slate-500 dark:text-slate-400" style={{ fontFamily: "var(--font-display)" }}>{g}</div>
+      <div className="flex flex-col gap-0.5">{NAV.filter((n) => n.group === g).map((n) => link(n))}</div>
+    </div>
+  ));
+
+  return (
+    <MasterProvider user={user}>
+      <ToastProvider>
+        <div className="min-h-screen md:flex">
+          {/* sidebar desktop */}
+          <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-slate-100 p-4 dark:border-slate-800 dark:bg-slate-900 md:flex">
+            <div className="mb-8 px-3 pt-1"><Wordmark /></div>
+            <nav className="flex-1 overflow-y-auto" aria-label="Menu utama">{groups()}</nav>
+            <div className="mt-3 truncate border-t border-slate-300 px-3 pt-3 text-xs muted dark:border-slate-800">{user.name || user.email}</div>
+          </aside>
+
+          {/* header mobile */}
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950 md:hidden">
+            <Wordmark />
+            <button className="btn btn-sm" onClick={() => setMenu(true)} aria-label="Buka menu">Menu</button>
+          </header>
+          {menu && (
+            <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu" onClick={() => setMenu(false)}>
+              <div className="absolute inset-0 bg-black/50" />
+              <nav className="absolute right-0 top-0 h-full w-64 overflow-y-auto bg-slate-100 p-4 dark:bg-slate-900" onClick={(e) => e.stopPropagation()} aria-label="Menu">
+                <div className="mb-4 flex items-start justify-between px-3"><Wordmark /><button className="btn btn-ghost btn-sm" onClick={() => setMenu(false)} aria-label="Tutup menu">Tutup</button></div>
+                {groups()}
+              </nav>
+            </div>
+          )}
+
+          <main className="min-w-0 flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-28">
+            <div className="mx-auto max-w-6xl">{children}</div>
+          </main>
+
+          {/* navigasi bawah mobile */}
+          <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-300 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 md:hidden" aria-label="Navigasi cepat">
+            {MOBILE.slice(0, 2).map((h) => { const n = NAV.find((x) => x.href === h)!; return <MobileLink key={h} n={n} path={path} />; })}
+            <div className="flex items-center justify-center"><QuickAdd fab /></div>
+            {MOBILE.slice(2).map((h) => { const n = NAV.find((x) => x.href === h)!; return <MobileLink key={h} n={n} path={path} />; })}
+          </nav>
+          <div className="fixed bottom-6 right-6 z-30 hidden md:block"><QuickAdd /></div>
+        </div>
+      </ToastProvider>
+    </MasterProvider>
+  );
+}
+
+function MobileLink({ n, path }: { n: { href: string; label: string }; path: string }) {
+  const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+  return (
+    <Link href={n.href} aria-current={active ? "page" : undefined}
+      className={`-mt-px flex min-h-14 items-center justify-center border-t-2 px-1 text-xs ${active ? "border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100" : "border-transparent muted"}`}>
+      {n.label.split(" ")[0]}
+    </Link>
+  );
+}

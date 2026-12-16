@@ -1,0 +1,24 @@
+[Unit]
+Description=Aplikasi myFinance
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=myfinance
+Group=myfinance
+EnvironmentFile=/etc/myfinance.env
+ExecStart=/opt/myfinance/myfinance
+Restart=on-failure
+RestartSec=3
+# Pengerasan dasar
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

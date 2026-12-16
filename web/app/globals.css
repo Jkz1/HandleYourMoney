@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tipografi: sans bulat (Nunito) untuk judul dan angka besar, Nunito Sans untuk teks dan tabel. */
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-face), ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+
+/* Palet "buku kas": kertas krem, tinta cokelat gelap, satu aksen hijau tua.
+   Skala slate dan warna semantik ditimpa agar seluruh halaman ikut berganti tanpa mengubah tiap kelas.
+   Rasio kontras teks sudah dicek terhadap latar kertas (terang) dan latar tinta (gelap). */
+@theme {
+  --color-white: #fcf9f2;
+  --color-slate-50: #f4eee0;
+  --color-slate-100: #ebe3d0;
+  --color-slate-200: #ddd3bc;
+  --color-slate-300: #c7bba0;
+  --color-slate-400: #9a8e72;
+  --color-slate-500: #6b5f47;
+  --color-slate-600: #54493a;
+  --color-slate-700: #3f362a;
+  --color-slate-800: #2b251d;
+  --color-slate-900: #201b15;
+  --color-slate-950: #15110c;
+
+  --color-brand-50: #e6efe7;
+  --color-brand-100: #cfe2d3;
+  --color-brand-400: #86c9a6;
+  --color-brand-500: #48a076;
+  --color-brand-600: #1f5c45;
+  --color-brand-700: #174838;
+
+  --color-emerald-400: #5fc496;
+  --color-emerald-600: #17694a;
+  --color-red-50: #fbeae4;
+  --color-red-200: #efc3b6;
+  --color-red-400: #f0836b;
+  --color-red-600: #b3321f;
+  --color-red-700: #952915;
+  --color-red-800: #7a2110;
+}
+
+:root { color-scheme: light; --tip-bg: #fcf9f2; --tip-fg: #201b15; --tip-line: #ddd3bc; }
+.dark { color-scheme: dark; --tip-bg: #2b251d; --tip-fg: #ebe3d0; --tip-line: #3f362a; }
+
+body { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; font-family: var(--font-sans); }
+
+@layer base {
+  /* Preflight Tailwind menghapus cursor pointer pada tombol: kembalikan untuk semua kontrol aktif. */
+  a[href], button, summary, select, label[for], [role="button"], [role="tab"], [role="switch"],
+  input[type="checkbox"], input[type="radio"], input[type="month"], input[type="date"] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"], input:disabled, select:disabled { cursor: not-allowed; }
+
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+  /* Tautan beraksen hijau tua terlalu gelap di latar tinta: pakai hijau yang lebih terang. */
+  .dark .text-brand-600, .dark .text-brand-700 { color: var(--color-brand-400); }
+
+  .dark .text-emerald-600 { color: var(--color-emerald-400); }
+  .dark .text-red-600 { color: var(--color-red-400); }
+
+  h1, h2 { font-family: var(--font-display); font-weight: 800; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Layar sentuh: semua tombol dan kolom isian minimal 44px agar mudah diketuk. */
+@media (max-width: 767px) {
+  .btn, .btn-sm, .input { min-height: 44px; }
+  .btn-sm { padding-inline: 0.75rem; }
+}
+
+@layer components {
+  /* Kartu biasa: kertas di atas kertas, sudut kecil, tanpa bayangan. */
+  .card { @apply min-w-0 rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900; }
+  /* Lembar datar: hanya garis tinta di atas, seperti kepala kolom buku besar. Untuk bagian yang tidak perlu dibingkai. */
+  .sheet { @apply min-w-0 border-t-2 border-slate-900 pt-3 dark:border-slate-300; }
+  /* Panel fokus: satu-satunya blok berwarna penuh di halaman. */
+  .panel { @apply min-w-0 rounded-md bg-brand-700 p-5 text-white; }
+  .panel .muted, .panel-muted { color: rgb(252 249 242 / 0.78); }
+  /* Garis ganda akuntan: motif identitas, dipakai di bawah judul halaman dan total. */
+  .dbl { border-bottom: 4px double var(--color-slate-300); }
+  .dark .dbl { border-bottom-color: var(--color-slate-700); }
+  /* Baris buku besar: pemisah putus-putus. */
+  .ledger > li, .ledger > div { border-bottom: 1px dotted var(--color-slate-300); }
+  .ledger > li:last-child, .ledger > div:last-child { border-bottom: 0; }
+  .dark .ledger > li, .dark .ledger > div { border-bottom-color: var(--color-slate-700); }
+  /* Angka besar: huruf bulat tebal, angka sejajar (tabular). */
+  .num { font-family: var(--font-display); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; }
+
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 active:translate-y-px disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700; }
+  .btn-primary { @apply border-brand-600 bg-brand-600 text-white hover:bg-brand-700 dark:border-brand-600 dark:bg-brand-600 dark:text-white dark:hover:bg-brand-700; }
+  .btn-danger { @apply border-red-600 bg-red-600 text-white hover:bg-red-700 dark:border-red-600 dark:bg-red-600 dark:hover:bg-red-700; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-slate-100 dark:bg-transparent dark:hover:bg-slate-800; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400; }
+  .label { @apply mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400; }
+  .muted { @apply text-slate-500 dark:text-slate-400; }
+  .th { @apply px-3 py-2 text-left text-xs font-semibold text-slate-500 dark:text-slate-400; }
+  .td { @apply px-3 py-2.5 text-sm; }
+}

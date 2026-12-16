@@ -1,0 +1,3 @@
+# Pasang di /etc/sudoers.d/myfinance-deploy (chmod 440), cek dengan: visudo -cf <file>
+# User "deploy" hanya boleh me-restart service ini dan membaca lognya. Tidak ada hak lain.
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart myfinance, /usr/bin/systemctl restart myfinance.service, /usr/bin/journalctl -u myfinance -n 30 --no-pager

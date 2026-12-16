@@ -1,0 +1,114 @@
+"use client";
+import { useState } from "react";
+import { qs } from "@/lib/api";
+import { useFetch } from "@/lib/hooks";
+import { CatTotal, FlowPoint, NetPoint, Tx } from "@/lib/types";
+import { fmtDate, monthBounds, monthStr, rupiah, shiftMonth } from "@/lib/format";
+import { Empty, Loading, PageHeader } from "@/components/ui";
+import { Donut, FlowBars, NetLine } from "@/components/charts";
+
+type P = "month" | "3m" | "6m" | "year" | "12m" | "custom";
+
+export default function ReportsPage() {
+  const now = new Date(), cur = monthStr();
+  const [p, setP] = useState<P>("6m");
+  const [from, setFrom] = useState(monthBounds(shiftMonth(cur, -5)).from);
+  const [to, setTo] = useState(monthBounds(cur).to);
+  const [kind, setKind] = useState<"expense" | "income">("expense");
+
+  function preset(x: P) {
+    setP(x);
+    const end = monthBounds(cur).to;
+    if (x === "month") { setFrom(monthBounds(cur).from); setTo(end); }
+    if (x === "3m") { setFrom(monthBounds(shiftMonth(cur, -2)).from); setTo(end); }
+    if (x === "6m") { setFrom(monthBounds(shiftMonth(cur, -5)).from); setTo(end); }
+    if (x === "12m") { setFrom(monthBounds(shiftMonth(cur, -11)).from); setTo(end); }
+    if (x === "year") { setFrom(`${now.getFullYear()}-01-01`); setTo(`${now.getFullYear()}-12-31`); }
+  }
+  const days = from && to ? (new Date(to).getTime() - new Date(from).getTime()) / 86400000 : 0;
+  const group = days <= 62 ? "day" : "month";
+  const valid = !!from && !!to && from <= to;
+  const range = qs({ from, to });
+  const flow = useFetch<FlowPoint[]>(valid ? `/reports/cashflow${qs({ from, to, group })}` : null);
+  const cats = useFetch<CatTotal[]>(valid ? `/reports/categories${qs({ from, to, kind })}` : null);
+  const top = useFetch<Tx[]>(valid ? `/reports/top-expenses${range}` : null);
+  const net = useFetch<NetPoint[]>("/reports/networth?months=12");
+
+  const inc = flow.data?.reduce((s, x) => s + x.income, 0) ?? 0;
+  const exp = flow.data?.reduce((s, x) => s + x.expense, 0) ?? 0;
+  const months = Math.max(1, days / 30.4);
+  const catTotal = cats.data?.reduce((s, c) => s + c.total, 0) ?? 0;
+
+  return (
+    <div>
+      <PageHeader title="Laporan" subtitle={valid ? `${fmtDate(from)} – ${fmtDate(to)}` : undefined}>
+        <a className="btn" href={`/api/export/transactions.csv${range}`} download>⬇ Ekspor CSV</a>
+        <button className="btn" onClick={() => window.print()}>🖨️ Cetak</button>
+      </PageHeader>
+
+      <div className="card mb-4 flex flex-wrap items-center gap-1.5 print:hidden">
+        {([["month", "Bulan ini"], ["3m", "3 bulan"], ["6m", "6 bulan"], ["12m", "12 bulan"], ["year", "Tahun ini"], ["custom", "Kustom"]] as [P, string][]).map(([k, l]) => (
+          <button key={k} className={`btn btn-sm ${p === k ? "btn-primary" : ""}`} onClick={() => (k === "custom" ? setP("custom") : preset(k))}>{l}</button>
+        ))}
+        {p === "custom" && <><input type="date" className="input w-auto py-1" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Dari" /><span className="muted">–</span><input type="date" className="input w-auto py-1" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Sampai" /></>}
+      </div>
+      {!valid && <div className="card text-sm text-red-600">Rentang tanggal tidak valid.</div>}
+
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="card"><div className="text-xs muted">Pemasukan</div><div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(inc)}</div></div>
+        <div className="card"><div className="text-xs muted">Pengeluaran</div><div className="font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(exp)}</div></div>
+        <div className="card"><div className="text-xs muted">Selisih</div><div className={`font-bold tabular-nums ${inc - exp < 0 ? "text-red-600" : ""}`}>{rupiah(inc - exp)}</div></div>
+        <div className="card"><div className="text-xs muted">Rasio tabungan</div><div className="font-bold tabular-nums">{inc > 0 ? Math.round(((inc - exp) / inc) * 100) + "%" : "-"}</div><div className="text-xs muted">rata-rata keluar {rupiah(Math.round(exp / months))}/bln</div></div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="card lg:col-span-2">
+          <h2 className="mb-2 font-bold">Arus kas {group === "day" ? "harian" : "bulanan"}</h2>
+          {flow.data ? <FlowBars data={flow.data} daily={group === "day"} /> : <Loading />}
+        </section>
+
+        <section className="card">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-bold">Per kategori</h2>
+            <div className="flex gap-1">{(["expense", "income"] as const).map((k) => <button key={k} className={`btn btn-sm ${kind === k ? "btn-primary" : ""}`} onClick={() => setKind(k)}>{k === "expense" ? "Keluar" : "Masuk"}</button>)}</div>
+          </div>
+          {!cats.data ? <Loading /> : cats.data.length === 0 ? <Empty icon="🍩" title="Tidak ada data" /> : <Donut data={cats.data} />}
+        </section>
+
+        <section className="card">
+          <h2 className="mb-3 font-bold">Rincian kategori</h2>
+          {!cats.data || cats.data.length === 0 ? <Empty icon="📋" title="Tidak ada data" /> : (
+            <table className="w-full text-sm">
+              <thead><tr><th className="th px-0">Kategori</th><th className="th text-right">Jml</th><th className="th text-right">Total</th><th className="th text-right">%</th></tr></thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {cats.data.map((c, i) => (
+                  <tr key={i}><td className="py-2">{c.icon} {c.name}</td><td className="py-2 text-right tabular-nums muted">{c.count}</td><td className="py-2 text-right tabular-nums">{rupiah(c.total)}</td><td className="py-2 text-right tabular-nums muted">{catTotal ? Math.round((c.total / catTotal) * 100) : 0}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section className="card">
+          <h2 className="mb-2 font-bold">Kekayaan bersih (12 bulan)</h2>
+          {net.data ? <NetLine data={net.data} /> : <Loading />}
+        </section>
+
+        <section className="card">
+          <h2 className="mb-3 font-bold">10 pengeluaran terbesar</h2>
+          {!top.data || top.data.length === 0 ? <Empty icon="💸" title="Tidak ada data" /> : (
+            <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+              {top.data.map((t, i) => (
+                <li key={t.id} className="flex items-center gap-3 py-2 text-sm">
+                  <span className="w-5 text-center text-xs muted">{i + 1}</span>
+                  <div className="min-w-0 flex-1"><div className="truncate">{t.note || t.category_name || "Tanpa kategori"}</div><div className="text-xs muted">{fmtDate(t.date)} · {t.category_name || "Tanpa kategori"}</div></div>
+                  <span className="tabular-nums text-red-600 dark:text-red-400">{rupiah(t.amount)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

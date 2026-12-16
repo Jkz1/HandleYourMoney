@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call: # dipanggil oleh deploy.yml
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: myfinance
+          POSTGRES_PASSWORD: myfinance
+          POSTGRES_DB: myfinance_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U myfinance"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        # Tes MENGHAPUS schema public; aman karena ini database sementara milik service CI.
+        env:
+          TEST_DATABASE_URL: postgres://myfinance:myfinance@localhost:5432/myfinance_test?sslmode=disable
+        run: go test -count=1 ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npx next build
