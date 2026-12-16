@@ -4,8 +4,13 @@ import { qs } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { CatTotal, FlowPoint, NetPoint, Tx } from "@/lib/types";
 import { fmtDate, monthBounds, monthStr, rupiah, shiftMonth } from "@/lib/format";
-import { Empty, Loading, PageHeader } from "@/components/ui";
+import { Empty, Loading, PageHeader } from "@/components/common";
 import { Donut, FlowBars, NetLine } from "@/components/charts";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Download, Printer } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type P = "month" | "3m" | "6m" | "year" | "12m" | "custom";
 
@@ -42,61 +47,61 @@ export default function ReportsPage() {
   return (
     <div>
       <PageHeader title="Laporan" subtitle={valid ? `${fmtDate(from)} – ${fmtDate(to)}` : undefined}>
-        <a className="btn" href={`/api/export/transactions.csv${range}`} download>⬇ Ekspor CSV</a>
-        <button className="btn" onClick={() => window.print()}>🖨️ Cetak</button>
+        <Button asChild variant="outline"><a href={`/api/export/transactions.csv${range}`} download><Download /> Ekspor CSV</a></Button>
+        <Button variant="outline" onClick={() => window.print()}><Printer /> Cetak</Button>
       </PageHeader>
 
-      <div className="card mb-4 flex flex-wrap items-center gap-1.5 print:hidden">
+      <Card className="mb-4 flex flex-wrap items-center gap-1.5 print:hidden">
         {([["month", "Bulan ini"], ["3m", "3 bulan"], ["6m", "6 bulan"], ["12m", "12 bulan"], ["year", "Tahun ini"], ["custom", "Kustom"]] as [P, string][]).map(([k, l]) => (
-          <button key={k} className={`btn btn-sm ${p === k ? "btn-primary" : ""}`} onClick={() => (k === "custom" ? setP("custom") : preset(k))}>{l}</button>
+          <Button key={k} size="sm" variant={p === k ? "default" : "outline"} aria-pressed={p === k} onClick={() => (k === "custom" ? setP("custom") : preset(k))}>{l}</Button>
         ))}
-        {p === "custom" && <><input type="date" className="input w-auto py-1" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Dari" /><span className="muted">–</span><input type="date" className="input w-auto py-1" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Sampai" /></>}
-      </div>
-      {!valid && <div className="card text-sm text-red-600">Rentang tanggal tidak valid.</div>}
+        {p === "custom" && <><Input type="date" className="w-auto py-1" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Dari" /><span className="muted">–</span><Input type="date" className="w-auto py-1" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Sampai" /></>}
+      </Card>
+      {!valid && <Card className="text-sm text-red-600">Rentang tanggal tidak valid.</Card>}
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="card"><div className="text-xs muted">Pemasukan</div><div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(inc)}</div></div>
-        <div className="card"><div className="text-xs muted">Pengeluaran</div><div className="font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(exp)}</div></div>
-        <div className="card"><div className="text-xs muted">Selisih</div><div className={`font-bold tabular-nums ${inc - exp < 0 ? "text-red-600" : ""}`}>{rupiah(inc - exp)}</div></div>
-        <div className="card"><div className="text-xs muted">Rasio tabungan</div><div className="font-bold tabular-nums">{inc > 0 ? Math.round(((inc - exp) / inc) * 100) + "%" : "-"}</div><div className="text-xs muted">rata-rata keluar {rupiah(Math.round(exp / months))}/bln</div></div>
+        <Card ><div className="text-xs muted">Pemasukan</div><div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(inc)}</div></Card>
+        <Card ><div className="text-xs muted">Pengeluaran</div><div className="font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(exp)}</div></Card>
+        <Card ><div className="text-xs muted">Selisih</div><div className={`font-bold tabular-nums ${inc - exp < 0 ? "text-red-600" : ""}`}>{rupiah(inc - exp)}</div></Card>
+        <Card ><div className="text-xs muted">Rasio tabungan</div><div className="font-bold tabular-nums">{inc > 0 ? Math.round(((inc - exp) / inc) * 100) + "%" : "-"}</div><div className="text-xs muted">rata-rata keluar {rupiah(Math.round(exp / months))}/bln</div></Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card lg:col-span-2">
+        <Card className="lg:col-span-2">
           <h2 className="mb-2 font-bold">Arus kas {group === "day" ? "harian" : "bulanan"}</h2>
           {flow.data ? <FlowBars data={flow.data} daily={group === "day"} /> : <Loading />}
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-bold">Per kategori</h2>
-            <div className="flex gap-1">{(["expense", "income"] as const).map((k) => <button key={k} className={`btn btn-sm ${kind === k ? "btn-primary" : ""}`} onClick={() => setKind(k)}>{k === "expense" ? "Keluar" : "Masuk"}</button>)}</div>
+            <div className="flex gap-1">{(["expense", "income"] as const).map((k) => <Button key={k} size="sm" variant={kind === k ? "default" : "outline"} aria-pressed={kind === k} onClick={() => setKind(k)}>{k === "expense" ? "Keluar" : "Masuk"}</Button>)}</div>
           </div>
-          {!cats.data ? <Loading /> : cats.data.length === 0 ? <Empty icon="🍩" title="Tidak ada data" /> : <Donut data={cats.data} />}
-        </section>
+          {!cats.data ? <Loading /> : cats.data.length === 0 ? <Empty title="Tidak ada data" /> : <Donut data={cats.data} />}
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">Rincian kategori</h2>
-          {!cats.data || cats.data.length === 0 ? <Empty icon="📋" title="Tidak ada data" /> : (
-            <table className="w-full text-sm">
-              <thead><tr><th className="th px-0">Kategori</th><th className="th text-right">Jml</th><th className="th text-right">Total</th><th className="th text-right">%</th></tr></thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {!cats.data || cats.data.length === 0 ? <Empty title="Tidak ada data" /> : (
+            <Table className="w-full text-sm">
+              <TableHeader><TableRow><TableHead className="px-0">Kategori</TableHead><TableHead className="text-right">Jml</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">%</TableHead></TableRow></TableHeader>
+              <TableBody >
                 {cats.data.map((c, i) => (
-                  <tr key={i}><td className="py-2">{c.icon} {c.name}</td><td className="py-2 text-right tabular-nums muted">{c.count}</td><td className="py-2 text-right tabular-nums">{rupiah(c.total)}</td><td className="py-2 text-right tabular-nums muted">{catTotal ? Math.round((c.total / catTotal) * 100) : 0}%</td></tr>
+                  <TableRow key={i}><TableCell className="py-2">{c.icon} {c.name}</TableCell><TableCell className="py-2 text-right tabular-nums muted">{c.count}</TableCell><TableCell className="py-2 text-right tabular-nums">{rupiah(c.total)}</TableCell><TableCell className="py-2 text-right tabular-nums muted">{catTotal ? Math.round((c.total / catTotal) * 100) : 0}%</TableCell></TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-2 font-bold">Kekayaan bersih (12 bulan)</h2>
           {net.data ? <NetLine data={net.data} /> : <Loading />}
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">10 pengeluaran terbesar</h2>
-          {!top.data || top.data.length === 0 ? <Empty icon="💸" title="Tidak ada data" /> : (
+          {!top.data || top.data.length === 0 ? <Empty title="Tidak ada data" /> : (
             <ol className="divide-y divide-slate-100 dark:divide-slate-800">
               {top.data.map((t, i) => (
                 <li key={t.id} className="flex items-center gap-3 py-2 text-sm">
@@ -107,7 +112,7 @@ export default function ReportsPage() {
               ))}
             </ol>
           )}
-        </section>
+        </Card>
       </div>
     </div>
   );

@@ -2,8 +2,13 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { ErrorText, Field, Modal, PageHeader, useToast } from "@/components/ui";
+import { ErrorText, Field, Modal, PageHeader, useToast } from "@/components/common";
 import { useMaster } from "@/components/master";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Download } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 export default function SettingsPage() {
   const { user, setUser, reload } = useMaster();
@@ -37,51 +42,51 @@ export default function SettingsPage() {
     <div className="max-w-2xl">
       <PageHeader title="Pengaturan" subtitle={user.email} />
       <div className="space-y-4">
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">Profil</h2>
           <form onSubmit={saveProfile} className="flex items-end gap-2">
-            <div className="flex-1"><Field label="Nama"><input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></Field></div>
-            <button className="btn btn-primary mb-3">Simpan</button>
+            <div className="flex-1"><Field label="Nama"><Input  value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></Field></div>
+            <Button variant="default" className="mb-3">Simpan</Button>
           </form>
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">Tampilan</h2>
-          <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={dark} onChange={(e) => setTheme(e.target.checked)} /> Mode gelap</label>
-        </section>
+          <label className="flex items-center gap-3 text-sm"><Switch checked={dark} onCheckedChange={(v) => setTheme(v)} /> Mode gelap</label>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">Ganti password</h2>
           <form onSubmit={changePw}>
             <ErrorText>{pwErr}</ErrorText>
-            <Field label="Password saat ini"><input type="password" className="input" value={cur} onChange={(e) => setCur(e.target.value)} required autoComplete="current-password" /></Field>
+            <Field label="Password saat ini"><Input type="password"  value={cur} onChange={(e) => setCur(e.target.value)} required autoComplete="current-password" /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Password baru" hint="Minimal 8 karakter"><input type="password" className="input" value={nw} onChange={(e) => setNw(e.target.value)} required minLength={8} autoComplete="new-password" /></Field>
-              <Field label="Ulangi password baru"><input type="password" className="input" value={nw2} onChange={(e) => setNw2(e.target.value)} required autoComplete="new-password" /></Field>
+              <Field label="Password baru" hint="Minimal 8 karakter"><Input type="password"  value={nw} onChange={(e) => setNw(e.target.value)} required minLength={8} autoComplete="new-password" /></Field>
+              <Field label="Ulangi password baru"><Input type="password"  value={nw2} onChange={(e) => setNw2(e.target.value)} required autoComplete="new-password" /></Field>
             </div>
-            <button className="btn btn-primary">Ganti password</button>
+            <Button variant="default">Ganti password</Button>
           </form>
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-1 font-bold">Data & cadangan</h2>
           <p className="mb-3 text-sm muted">Unduh salinan data Anda. Untuk cadangan lengkap berkala, gunakan <code>pg_dump</code> pada database (lihat README).</p>
           <div className="flex flex-wrap gap-2">
-            <a className="btn" href="/api/export/transactions.csv" download>⬇ Semua transaksi (CSV)</a>
-            <a className="btn" href="/api/export/backup.json" download>⬇ Cadangan lengkap (JSON)</a>
+            <Button asChild variant="outline"><a href="/api/export/transactions.csv" download><Download /> Semua transaksi (CSV)</a></Button>
+            <Button asChild variant="outline"><a href="/api/export/backup.json" download><Download /> Cadangan lengkap (JSON)</a></Button>
           </div>
-        </section>
+        </Card>
 
-        <section className="card">
+        <Card >
           <h2 className="mb-3 font-bold">Sesi</h2>
-          <button className="btn" onClick={logout}>Keluar</button>
-        </section>
+          <Button variant="outline" onClick={logout}>Keluar</Button>
+        </Card>
 
-        <section className="card border-red-200 dark:border-red-900">
+        <Card className="border-red-200 dark:border-red-900">
           <h2 className="mb-1 font-bold text-red-600">Zona berbahaya</h2>
           <p className="mb-3 text-sm muted">Menghapus seluruh transaksi, akun, anggaran, target, dan utang. Kategori dan akun bawaan dibuat ulang. Tidak bisa dibatalkan.</p>
-          <button className="btn btn-danger" onClick={() => setReset(true)}>Hapus semua data</button>
-        </section>
+          <Button variant="destructive" onClick={() => setReset(true)}>Hapus semua data</Button>
+        </Card>
       </div>
       {reset && <ResetModal onClose={() => setReset(false)} onDone={async () => { await reload(); toast("Semua data dihapus"); }} />}
     </div>
@@ -99,8 +104,8 @@ function ResetModal({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       <form onSubmit={submit}>
         <p className="mb-3 text-sm">Ketik password Anda untuk melanjutkan. Disarankan mengunduh cadangan JSON terlebih dahulu.</p>
         <ErrorText>{err}</ErrorText>
-        <Field label="Password"><input type="password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus /></Field>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-danger" disabled={busy}>Hapus semua</button></div>
+        <Field label="Password"><Input type="password"  value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus /></Field>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="destructive" disabled={busy}>Hapus semua</Button></div>
       </form>
     </Modal>
   );

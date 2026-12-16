@@ -3,8 +3,11 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { Kind, Tx } from "@/lib/types";
 import { todayStr, KIND_LABEL } from "@/lib/format";
-import { ErrorText, Field, Modal, MoneyInput, useToast } from "./ui";
+import { ErrorText, Field, Modal, MoneyInput, useToast } from "./common";
 import { useMaster } from "./master";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export function TxModal({ tx, onClose, onSaved }: { tx?: Tx | null; onClose: () => void; onSaved: () => void }) {
   const { accounts, categories, reload } = useMaster();
@@ -71,34 +74,34 @@ export function TxModal({ tx, onClose, onSaved }: { tx?: Tx | null; onClose: () 
         <ErrorText>{err}</ErrorText>
         <Field label="Jumlah"><MoneyInput value={amount} onChange={setAmount} autoFocus placeholder="0" /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Tanggal"><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          <Field label="Tanggal"><Input type="date"  value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
           <Field label={kind === "transfer" ? "Dari akun" : "Akun"}>
-            <select className="input" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))} required>
-              {active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
+            <NativeSelect  value={accountId} onChange={(e) => setAccountId(Number(e.target.value))} required>
+              {active.map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.name}</NativeSelectOption>)}
+            </NativeSelect>
           </Field>
         </div>
         {kind === "transfer" ? (
           <Field label="Ke akun">
-            <select className="input" value={toId} onChange={(e) => setToId(Number(e.target.value))} required>
-              <option value={0}>Pilih akun tujuan</option>
-              {active.filter((a) => a.id !== accountId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
+            <NativeSelect  value={toId} onChange={(e) => setToId(Number(e.target.value))} required>
+              <NativeSelectOption value={0}>Pilih akun tujuan</NativeSelectOption>
+              {active.filter((a) => a.id !== accountId).map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.name}</NativeSelectOption>)}
+            </NativeSelect>
           </Field>
         ) : (
           <Field label="Kategori">
-            <select className="input" value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))}>
-              <option value={0}>Tanpa kategori</option>
-              {cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-            </select>
+            <NativeSelect  value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))}>
+              <NativeSelectOption value={0}>Tanpa kategori</NativeSelectOption>
+              {cats.map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.icon} {c.name}</NativeSelectOption>)}
+            </NativeSelect>
           </Field>
         )}
-        <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Opsional" /></Field>
-        <Field label="Tag" hint="Pisahkan dengan koma, mis. kantor, liburan"><input className="input" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Opsional" /></Field>
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="btn" onClick={onClose}>Batal</button>
-          {!tx && <button type="button" className="btn" disabled={busy} onClick={(e) => submit(e as any, true)}>Simpan & tambah lagi</button>}
-          <button className="btn btn-primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>
+        <Field label="Catatan"><Input  value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Opsional" /></Field>
+        <Field label="Tag" hint="Pisahkan dengan koma, mis. kantor, liburan"><Input  value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Opsional" /></Field>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+          {!tx && <Button type="button" variant="outline" disabled={busy} onClick={(e) => submit(e as any, true)}>Simpan & tambah lagi</Button>}
+          <Button variant="default" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</Button>
         </div>
       </form>
     </Modal>

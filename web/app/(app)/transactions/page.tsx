@@ -4,11 +4,18 @@ import { api, qs } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { TxList, Tx } from "@/lib/types";
 import { fmtDate, monthBounds, monthStr, rupiah, shiftMonth, todayStr, ymd } from "@/lib/format";
-import { Amount, ConfirmModal, Empty, ErrorBox, ErrorText, Loading, Modal, PageHeader, useToast } from "@/components/ui";
+import { Amount, ConfirmModal, Empty, ErrorBox, ErrorText, Loading, Modal, PageHeader, useToast } from "@/components/common";
 import { useMaster } from "@/components/master";
 import { TxModal } from "@/components/txmodal";
 import { TxItem } from "@/components/txitem";
 import { mapCSV, parseCSV, ImportRow } from "@/lib/csv";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { ArrowLeftRight, Download, Plus, Search, Upload, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Preset = "month" | "last" | "year" | "all" | "custom";
 
@@ -68,113 +75,113 @@ export default function TransactionsPage() {
   return (
     <div>
       <PageHeader title="Transaksi" subtitle={data ? `${data.total} transaksi` : undefined}>
-        <button className="btn" onClick={() => setImp(true)}>⬆ Impor CSV</button>
-        <a className="btn" href={exportHref} download>⬇ Ekspor CSV</a>
-        <button className="btn btn-primary" onClick={() => setEdit(null)}>+ Tambah</button>
+        <Button variant="outline" onClick={() => setImp(true)}><Upload /> Impor CSV</Button>
+        <Button asChild variant="outline"><a href={exportHref} download><Download /> Ekspor CSV</a></Button>
+        <Button variant="default" onClick={() => setEdit(null)}><Plus /> Tambah</Button>
       </PageHeader>
 
-      <div className="card mb-4 space-y-3">
+      <Card className="mb-4 space-y-3">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rentang waktu">
           {([["month", "Bulan ini"], ["last", "Bulan lalu"], ["year", "Tahun ini"], ["all", "Semua"], ["custom", "Kustom"]] as [Preset, string][]).map(([p, l]) => (
-            <button key={p} className={`btn btn-sm ${preset === p ? "btn-primary" : ""}`} onClick={() => p === "custom" ? setPreset("custom") : applyPreset(p)}>{l}</button>
+            <Button key={p} size="sm" variant={preset === p ? "default" : "outline"} aria-pressed={preset === p} onClick={() => p === "custom" ? setPreset("custom") : applyPreset(p)}>{l}</Button>
           ))}
           {preset === "custom" && (
             <>
-              <input type="date" className="input w-auto py-1" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} aria-label="Dari tanggal" />
+              <Input type="date" className="w-auto py-1" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} aria-label="Dari tanggal" />
               <span className="self-center muted">–</span>
-              <input type="date" className="input w-auto py-1" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} aria-label="Sampai tanggal" />
+              <Input type="date" className="w-auto py-1" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} aria-label="Sampai tanggal" />
             </>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
-          <input className="input col-span-2" placeholder="🔍 Cari catatan…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari" />
-          <select className="input" value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }} aria-label="Jenis">
-            <option value="">Semua jenis</option><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option><option value="transfer">Transfer</option>
-          </select>
-          <select className="input" value={accountId} onChange={(e) => { setAccountId(e.target.value); setPage(1); }} aria-label="Akun">
-            <option value="">Semua akun</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
-          <select className="input" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} aria-label="Kategori">
-            <option value="">Semua kategori</option><option value="none">Tanpa kategori</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name} ({c.kind === "income" ? "masuk" : "keluar"})</option>)}
-          </select>
-          <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Urutkan">
-            <option value="">Terbaru</option><option value="date_asc">Terlama</option><option value="amount_desc">Terbesar</option><option value="amount_asc">Terkecil</option>
-          </select>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-6">
+          <div className="relative col-span-2"><Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input className="pl-8" placeholder="Cari catatan…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari" /></div>
+          <NativeSelect  value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }} aria-label="Jenis">
+            <NativeSelectOption value="">Semua jenis</NativeSelectOption><NativeSelectOption value="expense">Pengeluaran</NativeSelectOption><NativeSelectOption value="income">Pemasukan</NativeSelectOption><NativeSelectOption value="transfer">Transfer</NativeSelectOption>
+          </NativeSelect>
+          <NativeSelect  value={accountId} onChange={(e) => { setAccountId(e.target.value); setPage(1); }} aria-label="Akun">
+            <NativeSelectOption value="">Semua akun</NativeSelectOption>{accounts.map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.name}</NativeSelectOption>)}
+          </NativeSelect>
+          <NativeSelect  value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} aria-label="Kategori">
+            <NativeSelectOption value="">Semua kategori</NativeSelectOption><NativeSelectOption value="none">Tanpa kategori</NativeSelectOption>
+            {categories.map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.icon} {c.name} ({c.kind === "income" ? "masuk" : "keluar"})</NativeSelectOption>)}
+          </NativeSelect>
+          <NativeSelect  value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Urutkan">
+            <NativeSelectOption value="">Terbaru</NativeSelectOption><NativeSelectOption value="date_asc">Terlama</NativeSelectOption><NativeSelectOption value="amount_desc">Terbesar</NativeSelectOption><NativeSelectOption value="amount_asc">Terkecil</NativeSelectOption>
+          </NativeSelect>
         </div>
         {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {tag && <button className="btn btn-sm" onClick={() => { setTag(""); setPage(1); }}>✕ #{tag}</button>}
+            {tag && <Button variant="outline" size="sm" onClick={() => { setTag(""); setPage(1); }}><X /> #{tag}</Button>}
             {!tag && tags.slice(0, 12).map((t) => <button key={t.tag} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700" onClick={() => { setTag(t.tag); setPage(1); }}>#{t.tag} <span className="muted">{t.count}</span></button>)}
           </div>
         )}
-      </div>
+      </Card>
 
       {data && (
         <div className="mb-3 grid grid-cols-3 gap-3 text-sm">
-          <div className="card py-3"><div className="text-xs muted">Pemasukan</div><div className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(data.sum_income)}</div></div>
-          <div className="card py-3"><div className="text-xs muted">Pengeluaran</div><div className="font-semibold tabular-nums text-red-600 dark:text-red-400">{rupiah(data.sum_expense)}</div></div>
-          <div className="card py-3"><div className="text-xs muted">Selisih</div><div className="font-semibold tabular-nums">{rupiah(data.sum_income - data.sum_expense)}</div></div>
+          <Card className="py-3"><div className="text-xs muted">Pemasukan</div><div className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(data.sum_income)}</div></Card>
+          <Card className="py-3"><div className="text-xs muted">Pengeluaran</div><div className="font-semibold tabular-nums text-red-600 dark:text-red-400">{rupiah(data.sum_expense)}</div></Card>
+          <Card className="py-3"><div className="text-xs muted">Selisih</div><div className="font-semibold tabular-nums">{rupiah(data.sum_income - data.sum_expense)}</div></Card>
         </div>
       )}
 
       {sel.size > 0 && (
         <div className="mb-3 flex items-center justify-between rounded-md bg-brand-50 px-4 py-2 text-sm dark:bg-slate-800">
           <span>{sel.size} dipilih</span>
-          <div className="flex gap-2"><button className="btn btn-sm" onClick={() => setSel(new Set())}>Batal</button><button className="btn btn-sm btn-danger" onClick={() => setBulk(true)}>Hapus</button></div>
+          <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setSel(new Set())}>Batal</Button><Button variant="destructive" size="sm" onClick={() => setBulk(true)}>Hapus</Button></div>
         </div>
       )}
 
       {!data ? (error ? <ErrorBox error={error} retry={reload} /> : <Loading />) : data.items.length === 0 ? (
-        <div className="card"><Empty icon="🧾" title="Tidak ada transaksi">Ubah filter atau tekan “Tambah” untuk mencatat transaksi.</Empty></div>
+        <Card ><Empty title="Tidak ada transaksi">Ubah filter atau tekan “Tambah” untuk mencatat transaksi.</Empty></Card>
       ) : (
-        <div className={`card overflow-hidden p-0 ${loading ? "opacity-70" : ""}`}>
+        <Card className={`overflow-hidden p-0 ${loading ? "opacity-70" : ""}`}>
           <ul className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
             {data.items.map((t) => (
               <li key={t.id} className="flex items-center gap-2 px-3 py-1">
-                <input type="checkbox" checked={sel.has(t.id)} onChange={() => toggle(t.id)} aria-label={`Pilih transaksi ${t.id}`} />
+                <Checkbox checked={sel.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Pilih transaksi ${t.id}`} />
                 <div className="min-w-0 flex-1"><TxItem tx={t} onClick={() => setEdit(t)} /></div>
-                <button className="btn btn-ghost btn-sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</button>
+                <Button variant="ghost" size="sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</Button>
               </li>
             ))}
           </ul>
-          <table className="hidden w-full md:table">
-            <thead className="hidden border-b border-slate-200 md:table-header-group dark:border-slate-800">
-              <tr>
-                <th className="th w-10"><input type="checkbox" checked={allSel} onChange={() => setSel(allSel ? new Set() : new Set(data.items.map((t) => t.id)))} aria-label="Pilih semua" /></th>
-                <th className="th">Tanggal</th><th className="th">Keterangan</th><th className="th">Kategori</th><th className="th">Akun</th><th className="th text-right">Jumlah</th><th className="th w-24" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <Table className="hidden w-full md:table">
+            <TableHeader className="hidden border-b border-slate-200 md:table-header-group dark:border-slate-800">
+              <TableRow>
+                <TableHead className="w-10"><Checkbox checked={allSel} onCheckedChange={() => setSel(allSel ? new Set() : new Set(data.items.map((t) => t.id)))} aria-label="Pilih semua" /></TableHead>
+                <TableHead >Tanggal</TableHead><TableHead >Keterangan</TableHead><TableHead >Kategori</TableHead><TableHead >Akun</TableHead><TableHead className="text-right">Jumlah</TableHead><TableHead className="w-24" />
+              </TableRow>
+            </TableHeader>
+            <TableBody >
               {data.items.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="td"><input type="checkbox" checked={sel.has(t.id)} onChange={() => toggle(t.id)} aria-label={`Pilih transaksi ${t.id}`} /></td>
-                  <td className="td whitespace-nowrap">{fmtDate(t.date)}</td>
-                  <td className="td min-w-0 max-w-xs">
+                <TableRow key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <TableCell ><Checkbox checked={sel.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Pilih transaksi ${t.id}`} /></TableCell>
+                  <TableCell className="whitespace-nowrap">{fmtDate(t.date)}</TableCell>
+                  <TableCell className="min-w-0 max-w-xs">
                     <div className="truncate">{t.kind === "transfer" ? "Transfer" : t.note || <span className="muted">-</span>}</div>
                     {t.note && t.kind === "transfer" && <div className="truncate text-xs muted">{t.note}</div>}
                     {t.tags.length > 0 && <div className="mt-0.5 flex flex-wrap gap-1">{t.tags.map((g) => <span key={g} className="rounded bg-slate-100 px-1.5 text-[11px] dark:bg-slate-800">#{g}</span>)}</div>}
                     <div className="mt-0.5 text-xs muted md:hidden">{t.kind === "transfer" ? `${t.account_name} → ${t.to_account_name}` : `${t.category_icon || ""} ${t.category_name || "Tanpa kategori"} · ${t.account_name}`}</div>
-                  </td>
-                  <td className="td hidden md:table-cell">{t.kind === "transfer" ? "🔀 Transfer" : t.category_name ? `${t.category_icon} ${t.category_name}` : <span className="muted">-</span>}</td>
-                  <td className="td hidden md:table-cell">{t.kind === "transfer" ? `${t.account_name} → ${t.to_account_name}` : t.account_name}</td>
-                  <td className="td text-right whitespace-nowrap font-medium"><Amount value={t.amount} kind={t.kind} /></td>
-                  <td className="td text-right whitespace-nowrap">
-                    <button className="btn btn-ghost btn-sm" onClick={() => setEdit(t)} aria-label="Ubah">✏️</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</button>
-                  </td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">{t.kind === "transfer" ? <span className="inline-flex items-center gap-1"><ArrowLeftRight className="size-3.5" aria-hidden />Transfer</span> : t.category_name ? `${t.category_icon} ${t.category_name}` : <span className="muted">-</span>}</TableCell>
+                  <TableCell className="hidden md:table-cell">{t.kind === "transfer" ? `${t.account_name} → ${t.to_account_name}` : t.account_name}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap font-medium"><Amount value={t.amount} kind={t.kind} /></TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <Button variant="ghost" size="sm" onClick={() => setEdit(t)} aria-label="Ubah">✏️</Button>
+                    <Button variant="ghost" size="sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       )}
 
       {pages > 1 && (
         <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-          <button className="btn btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Sebelumnya</button>
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Sebelumnya</Button>
           <span className="muted">Halaman {page} dari {pages}</span>
-          <button className="btn btn-sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Berikutnya ›</button>
+          <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Berikutnya ›</Button>
         </div>
       )}
 
@@ -223,12 +230,12 @@ function ImportModal({ onClose, onDone, defaultAccount }: { onClose: () => void;
         <>
           <div className="mb-2 text-sm font-medium">{fileName}: {rows.length} baris siap diimpor</div>
           <div className="mb-3 max-h-48 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-            <table className="w-full text-xs"><thead><tr><th className="th">Tanggal</th><th className="th">Jenis</th><th className="th">Jumlah</th><th className="th">Akun</th><th className="th">Kategori</th></tr></thead>
-              <tbody>{rows.slice(0, 8).map((r, i) => <tr key={i}><td className="px-3 py-1">{r.date}</td><td className="px-3 py-1">{r.kind}</td><td className="px-3 py-1">{rupiah(r.amount)}</td><td className="px-3 py-1">{r.account}</td><td className="px-3 py-1">{r.category}</td></tr>)}</tbody></table>
+            <Table className="w-full text-xs"><TableHeader><TableRow><TableHead >Tanggal</TableHead><TableHead >Jenis</TableHead><TableHead >Jumlah</TableHead><TableHead >Akun</TableHead><TableHead >Kategori</TableHead></TableRow></TableHeader>
+              <TableBody>{rows.slice(0, 8).map((r, i) => <TableRow key={i}><TableCell className="px-3 py-1">{r.date}</TableCell><TableCell className="px-3 py-1">{r.kind}</TableCell><TableCell className="px-3 py-1">{rupiah(r.amount)}</TableCell><TableCell className="px-3 py-1">{r.account}</TableCell><TableCell className="px-3 py-1">{r.category}</TableCell></TableRow>)}</TableBody></Table>
           </div>
         </>
       )}
-      <div className="flex justify-end gap-2"><button className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={!rows.length || busy} onClick={run}>{busy ? "Mengimpor…" : `Impor ${rows.length || ""} baris`}</button></div>
+      <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={!rows.length || busy} onClick={run}>{busy ? "Mengimpor…" : `Impor ${rows.length || ""} baris`}</Button></div>
     </Modal>
   );
 }

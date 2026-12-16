@@ -1,24 +1,30 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { ChartColumn, Gauge, HandCoins, Landmark, LayoutDashboard, Menu, Receipt, Repeat, Settings, Tags, Target, type LucideIcon } from "lucide-react";
 import { api } from "@/lib/api";
 import { User } from "@/lib/types";
 import { MasterProvider } from "@/components/master";
-import { ToastProvider, Loading, Wordmark } from "@/components/ui";
+import { ToastProvider, Loading, Wordmark } from "@/components/common";
 import { QuickAdd } from "@/components/quickadd";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
-const NAV = [
-  { href: "/", label: "Dashboard", group: "Harian" },
-  { href: "/transactions", label: "Transaksi", group: "Harian" },
-  { href: "/accounts", label: "Akun", group: "Harian" },
-  { href: "/budgets", label: "Anggaran", group: "Rencana" },
-  { href: "/recurring", label: "Berulang", group: "Rencana" },
-  { href: "/goals", label: "Target", group: "Rencana" },
-  { href: "/debts", label: "Utang & Piutang", group: "Rencana" },
-  { href: "/reports", label: "Laporan", group: "Catatan" },
-  { href: "/categories", label: "Kategori", group: "Catatan" },
-  { href: "/settings", label: "Pengaturan", group: "Catatan" },
+// Ikon lucide, satu per menu, bergaya garis tipis seragam. Dipilih agar bentuknya menjelaskan isi menu:
+// papan = Dashboard, struk = Transaksi, bank = Akun, pengukur = Anggaran, panah ulang = Berulang,
+// sasaran = Target, tangan+koin = Utang & Piutang, grafik batang = Laporan, label = Kategori, roda gigi = Pengaturan.
+const NAV: { href: string; label: string; group: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Dashboard", group: "Harian", icon: LayoutDashboard },
+  { href: "/transactions", label: "Transaksi", group: "Harian", icon: Receipt },
+  { href: "/accounts", label: "Akun", group: "Harian", icon: Landmark },
+  { href: "/budgets", label: "Anggaran", group: "Rencana", icon: Gauge },
+  { href: "/recurring", label: "Berulang", group: "Rencana", icon: Repeat },
+  { href: "/goals", label: "Target", group: "Rencana", icon: Target },
+  { href: "/debts", label: "Utang & Piutang", group: "Rencana", icon: HandCoins },
+  { href: "/reports", label: "Laporan", group: "Catatan", icon: ChartColumn },
+  { href: "/categories", label: "Kategori", group: "Catatan", icon: Tags },
+  { href: "/settings", label: "Pengaturan", group: "Catatan", icon: Settings },
 ];
 const GROUPS = ["Harian", "Rencana", "Catatan"];
 
@@ -29,32 +35,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = (usePathname() || "/").replace(/\/$/, "") || "/";
   const [menu, setMenu] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     api<User>("/auth/me").then(setUser).catch(() => router.replace("/login"));
   }, [router]);
   useEffect(() => setMenu(false), [path]);
-  useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menu]);
 
   if (!user) return <div className="flex min-h-screen items-center justify-center"><Loading /></div>;
 
-  const link = (n: (typeof NAV)[number], extra = "") => {
+  const link = (n: (typeof NAV)[number]) => {
     const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+    const Icon = n.icon;
     return (
       <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-        className={`block rounded-md px-3 py-2 text-sm transition ${extra} ${active ? "bg-slate-900 font-semibold text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+        className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${active ? "bg-slate-900 font-semibold text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+        <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
         {n.label}
       </Link>
     );
   };
   const groups = () => GROUPS.map((g) => (
     <div key={g} className="mb-4">
-      <div className="mb-1 px-3 font-display text-sm italic text-slate-500 dark:text-slate-400" style={{ fontFamily: "var(--font-display)" }}>{g}</div>
+      <div className="mb-1 px-3 text-sm italic text-slate-500 dark:text-slate-400" style={{ fontFamily: "var(--font-display)" }}>{g}</div>
       <div className="flex flex-col gap-0.5">{NAV.filter((n) => n.group === g).map((n) => link(n))}</div>
     </div>
   ));
@@ -73,17 +76,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           {/* header mobile */}
           <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950 md:hidden">
             <Wordmark />
-            <button className="btn btn-sm" onClick={() => setMenu(true)} aria-label="Buka menu">Menu</button>
+            <Button ref={menuBtn} variant="outline" size="sm" onClick={() => setMenu(true)} aria-label="Buka menu"><Menu />Menu</Button>
           </header>
-          {menu && (
-            <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu" onClick={() => setMenu(false)}>
-              <div className="absolute inset-0 bg-black/50" />
-              <nav className="absolute right-0 top-0 h-full w-64 overflow-y-auto bg-slate-100 p-4 dark:bg-slate-900" onClick={(e) => e.stopPropagation()} aria-label="Menu">
-                <div className="mb-4 flex items-start justify-between px-3"><Wordmark /><button className="btn btn-ghost btn-sm" onClick={() => setMenu(false)} aria-label="Tutup menu">Tutup</button></div>
-                {groups()}
-              </nav>
-            </div>
-          )}
+
+          {/* menu samping mobile: Sheet ShadCN (fokus terkunci, Escape dan klik di luar menutup) */}
+          <Sheet open={menu} onOpenChange={setMenu}>
+            <SheetContent side="right" onCloseAutoFocus={(e) => { e.preventDefault(); menuBtn.current?.focus(); }} className="w-64 overflow-y-auto bg-slate-100 p-4 dark:bg-slate-900 md:hidden">
+              <SheetHeader className="mb-2 p-0 pl-3 text-left">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetDescription className="sr-only">Daftar halaman myFinance</SheetDescription>
+                <Wordmark />
+              </SheetHeader>
+              <nav aria-label="Menu">{groups()}</nav>
+            </SheetContent>
+          </Sheet>
 
           <main className="min-w-0 flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-28">
             <div className="mx-auto max-w-6xl">{children}</div>
@@ -102,11 +108,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   );
 }
 
-function MobileLink({ n, path }: { n: { href: string; label: string }; path: string }) {
+function MobileLink({ n, path }: { n: (typeof NAV)[number]; path: string }) {
   const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+  const Icon = n.icon;
   return (
     <Link href={n.href} aria-current={active ? "page" : undefined}
-      className={`-mt-px flex min-h-14 items-center justify-center border-t-2 px-1 text-xs ${active ? "border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100" : "border-transparent muted"}`}>
+      className={`-mt-px flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] ${active ? "border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100" : "border-transparent muted"}`}>
+      <Icon className="size-5" strokeWidth={1.75} aria-hidden />
       {n.label.split(" ")[0]}
     </Link>
   );

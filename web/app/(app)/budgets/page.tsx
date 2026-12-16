@@ -4,8 +4,12 @@ import { api } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { Budget, Budgets } from "@/lib/types";
 import { monthLabel, monthStr, rupiah, shiftMonth } from "@/lib/format";
-import { Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, MonthNav, PageHeader, Progress, useToast } from "@/components/ui";
+import { Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, MonthNav, PageHeader, Progress, useToast } from "@/components/common";
 import { useMaster } from "@/components/master";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Plus } from "lucide-react";
 
 export default function BudgetsPage() {
   const { categories } = useMaster();
@@ -27,19 +31,19 @@ export default function BudgetsPage() {
     <div>
       <PageHeader title="Anggaran" subtitle={`Batas pengeluaran ${monthLabel(month)}`}>
         <MonthNav month={month} onChange={setMonth} />
-        <button className="btn" onClick={copyPrev}>Salin dari bulan lalu</button>
-        <button className="btn btn-primary" disabled={!free.length} onClick={() => setEdit({ category_id: free[0].id, amount: 0 })}>+ Tambah</button>
+        <Button variant="outline" onClick={copyPrev}>Salin dari bulan lalu</Button>
+        <Button variant="default" disabled={!free.length} onClick={() => setEdit({ category_id: free[0].id, amount: 0 })}><Plus /> Tambah</Button>
       </PageHeader>
 
       <div className="mb-4 grid grid-cols-3 gap-3">
-        <div className="card"><div className="text-xs muted">Total anggaran</div><div className="font-bold tabular-nums">{rupiah(data.total_budget)}</div></div>
-        <div className="card"><div className="text-xs muted">Terpakai</div><div className="font-bold tabular-nums">{rupiah(data.total_spent)}</div></div>
-        <div className="card"><div className="text-xs muted">{remaining >= 0 ? "Sisa" : "Lebih"}</div><div className={`font-bold tabular-nums ${remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>{rupiah(Math.abs(remaining))}</div></div>
+        <Card ><div className="text-xs muted">Total anggaran</div><div className="font-bold tabular-nums">{rupiah(data.total_budget)}</div></Card>
+        <Card ><div className="text-xs muted">Terpakai</div><div className="font-bold tabular-nums">{rupiah(data.total_spent)}</div></Card>
+        <Card ><div className="text-xs muted">{remaining >= 0 ? "Sisa" : "Lebih"}</div><div className={`font-bold tabular-nums ${remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>{rupiah(Math.abs(remaining))}</div></Card>
       </div>
-      {data.total_budget > 0 && <div className="card mb-4"><Progress value={data.total_spent} max={data.total_budget} /></div>}
+      {data.total_budget > 0 && <Card className="mb-4"><Progress value={data.total_spent} max={data.total_budget} /></Card>}
 
       {data.items.length === 0 ? (
-        <div className="card"><Empty icon="🎯" title="Belum ada anggaran bulan ini">Tambahkan batas pengeluaran per kategori, atau salin dari bulan lalu.</Empty></div>
+        <Card ><Empty title="Belum ada anggaran bulan ini">Tambahkan batas pengeluaran per kategori, atau salin dari bulan lalu.</Empty></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {data.items.map((b) => <BudgetCard key={b.id} b={b} onEdit={() => setEdit({ category_id: b.category_id, amount: b.amount })} />)}
@@ -55,17 +59,17 @@ export default function BudgetsPage() {
 function BudgetCard({ b, onEdit }: { b: Budget; onEdit: () => void }) {
   const left = b.amount - b.spent, pct = Math.round((b.spent / b.amount) * 100);
   return (
-    <div className="card">
+    <Card >
       <div className="mb-2 flex items-center justify-between">
         <div className="font-medium">{b.category_icon} {b.category_name}</div>
-        <button className="btn btn-sm" onClick={onEdit}>Ubah</button>
+        <Button variant="outline" size="sm" onClick={onEdit}>Ubah</Button>
       </div>
       <Progress value={b.spent} max={b.amount} />
       <div className="mt-2 flex justify-between text-sm">
         <span className="tabular-nums">{rupiah(b.spent)} <span className="muted">dari {rupiah(b.amount)}</span></span>
         <span className={`tabular-nums ${left < 0 ? "font-semibold text-red-600" : "muted"}`}>{pct}% · {left >= 0 ? `sisa ${rupiah(left)}` : `lebih ${rupiah(-left)}`}</span>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -84,11 +88,11 @@ function BudgetModal({ period, init, onClose, onSaved }: { period: string; init:
     <Modal title="Anggaran kategori" onClose={onClose}>
       <form onSubmit={(e) => submit(e)}>
         <ErrorText>{err}</ErrorText>
-        <Field label="Kategori"><select className="input" value={cat} onChange={(e) => setCat(Number(e.target.value))} disabled={init.amount > 0}>{categories.filter((c) => c.kind === "expense").map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}</select></Field>
+        <Field label="Kategori"><NativeSelect  value={cat} onChange={(e) => setCat(Number(e.target.value))} disabled={init.amount > 0}>{categories.filter((c) => c.kind === "expense").map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.icon} {c.name}</NativeSelectOption>)}</NativeSelect></Field>
         <Field label={`Batas untuk ${monthLabel(period)}`}><MoneyInput value={amount} onChange={setAmount} autoFocus required /></Field>
         <div className="mt-4 flex justify-between">
-          {init.amount > 0 ? <button type="button" className="btn btn-ghost text-red-600" onClick={(e) => submit(e as any, true)}>Hapus anggaran</button> : <span />}
-          <div className="flex gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy || !amount}>Simpan</button></div>
+          {init.amount > 0 ? <Button type="button" variant="ghost" className="text-red-600" onClick={(e) => submit(e as any, true)}>Hapus anggaran</Button> : <span />}
+          <div className="flex gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy || !amount}>Simpan</Button></div>
         </div>
       </form>
     </Modal>

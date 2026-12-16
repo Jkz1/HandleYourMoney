@@ -4,8 +4,14 @@ import { api } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { Kind, Recurring } from "@/lib/types";
 import { fmtDate, FREQ, KIND_LABEL, relativeDay, rupiah, todayStr } from "@/lib/format";
-import { Amount, ConfirmModal, Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, useToast } from "@/components/ui";
+import { Amount, ConfirmModal, Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, useToast } from "@/components/common";
 import { useMaster } from "@/components/master";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowLeftRight, Plus, Repeat } from "lucide-react";
 
 export default function RecurringPage() {
   const { data, error, reload } = useFetch<Recurring[]>("/recurring");
@@ -32,15 +38,15 @@ export default function RecurringPage() {
   return (
     <div>
       <PageHeader title="Transaksi berulang" subtitle={data.length ? `Estimasi pengeluaran rutin ± ${rupiah(Math.round(monthly))}/bulan` : "Tagihan, cicilan, langganan, dan gaji otomatis"}>
-        <button className="btn btn-primary" onClick={() => setEdit(null)}>+ Tambah jadwal</button>
+        <Button variant="default" onClick={() => setEdit(null)}><Plus /> Tambah jadwal</Button>
       </PageHeader>
-      {data.length === 0 ? <div className="card"><Empty icon="🔁" title="Belum ada jadwal">Contoh: tagihan listrik tiap tanggal 5, langganan streaming, gaji bulanan.</Empty></div> : (
+      {data.length === 0 ? <Card ><Empty title="Belum ada jadwal">Contoh: tagihan listrik tiap tanggal 5, langganan streaming, gaji bulanan.</Empty></Card> : (
         <div className="space-y-3">
           {data.map((r) => {
             const due = r.active && r.next_date <= today;
             return (
-              <div key={r.id} className={`card flex flex-wrap items-center gap-3 ${!r.active ? "opacity-60" : ""}`}>
-                <span className="text-2xl">{r.category_icon || (r.kind === "transfer" ? "🔀" : "🔁")}</span>
+              <Card key={r.id} className={`flex flex-wrap items-center gap-3 ${!r.active ? "opacity-60" : ""}`}>
+                {r.category_icon ? <span className="text-2xl" aria-hidden>{r.category_icon}</span> : r.kind === "transfer" ? <ArrowLeftRight className="size-6 text-muted-foreground" aria-hidden /> : <Repeat className="size-6 text-muted-foreground" aria-hidden />}
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{r.note || r.category_name || KIND_LABEL[r.kind]}</div>
                   <div className="text-xs muted">
@@ -53,13 +59,13 @@ export default function RecurringPage() {
                 </div>
                 <Amount value={r.amount} kind={r.kind} className="font-semibold" />
                 <div className="flex flex-wrap gap-1">
-                  {due && !r.auto_post && <><button className="btn btn-sm btn-primary" onClick={() => act(r, "post")}>Posting</button><button className="btn btn-sm" onClick={() => act(r, "skip")}>Lewati</button></>}
-                  {r.active && r.auto_post && !due && <button className="btn btn-sm" onClick={() => act(r, "skip")} title="Lewati kejadian berikutnya">Lewati berikutnya</button>}
-                  <button className="btn btn-sm" onClick={() => setEdit(r)}>Ubah</button>
-                  <button className="btn btn-sm" onClick={() => toggle(r)}>{r.active ? "Jeda" : "Aktifkan"}</button>
-                  <button className="btn btn-sm btn-ghost text-red-600" onClick={() => setDel(r)}>Hapus</button>
+                  {due && !r.auto_post && <><Button variant="default" size="sm" onClick={() => act(r, "post")}>Posting</Button><Button variant="outline" size="sm" onClick={() => act(r, "skip")}>Lewati</Button></>}
+                  {r.active && r.auto_post && !due && <Button variant="outline" size="sm" onClick={() => act(r, "skip")} title="Lewati kejadian berikutnya">Lewati berikutnya</Button>}
+                  <Button variant="outline" size="sm" onClick={() => setEdit(r)}>Ubah</Button>
+                  <Button variant="outline" size="sm" onClick={() => toggle(r)}>{r.active ? "Jeda" : "Aktifkan"}</Button>
+                  <Button variant="ghost" size="sm" className="text-red-600" onClick={() => setDel(r)}>Hapus</Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -113,25 +119,25 @@ function RecModal({ rec, onClose, onSaved }: { rec: Recurring | null; onClose: (
           {(["expense", "income", "transfer"] as Kind[]).map((k) => <button type="button" key={k} onClick={() => { setKind(k); setCatId(0); }} className={`rounded-md py-1.5 text-sm font-medium ${kind === k ? "bg-brand-600 text-white" : "muted"}`}>{KIND_LABEL[k]}</button>)}
         </div>
         <Field label="Jumlah"><MoneyInput value={amount} onChange={setAmount} required autoFocus /></Field>
-        <Field label="Keterangan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. Listrik PLN, Netflix, Gaji" maxLength={500} /></Field>
+        <Field label="Keterangan"><Input  value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. Listrik PLN, Netflix, Gaji" maxLength={500} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label={kind === "transfer" ? "Dari akun" : "Akun"}><select className="input" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>{accounts.filter((a) => !a.archived || a.id === accountId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
+          <Field label={kind === "transfer" ? "Dari akun" : "Akun"}><NativeSelect  value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>{accounts.filter((a) => !a.archived || a.id === accountId).map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.name}</NativeSelectOption>)}</NativeSelect></Field>
           {kind === "transfer" ? (
-            <Field label="Ke akun"><select className="input" value={toId} onChange={(e) => setToId(Number(e.target.value))} required><option value={0}>Pilih akun tujuan</option>{accounts.filter((a) => !a.archived && a.id !== accountId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
+            <Field label="Ke akun"><NativeSelect  value={toId} onChange={(e) => setToId(Number(e.target.value))} required><NativeSelectOption value={0}>Pilih akun tujuan</NativeSelectOption>{accounts.filter((a) => !a.archived && a.id !== accountId).map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.name}</NativeSelectOption>)}</NativeSelect></Field>
           ) : (
-            <Field label="Kategori"><select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}><option value={0}>Tanpa kategori</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}</select></Field>
+            <Field label="Kategori"><NativeSelect  value={catId} onChange={(e) => setCatId(Number(e.target.value))}><NativeSelectOption value={0}>Tanpa kategori</NativeSelectOption>{cats.map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.icon} {c.name}</NativeSelectOption>)}</NativeSelect></Field>
           )}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Ulangi setiap"><input type="number" min={1} max={365} className="input" value={interval} onChange={(e) => setIntervalN(Math.max(1, Number(e.target.value) || 1))} /></Field>
-          <Field label="Satuan"><select className="input" value={freq} onChange={(e) => setFreq(e.target.value as any)}><option value="daily">Hari</option><option value="weekly">Minggu</option><option value="monthly">Bulan</option><option value="yearly">Tahun</option></select></Field>
-          <Field label="Mulai"><input type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} required /></Field>
-          <Field label="Berakhir (opsional)"><input type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} min={start} /></Field>
+          <Field label="Ulangi setiap"><Input type="number" min={1} max={365}  value={interval} onChange={(e) => setIntervalN(Math.max(1, Number(e.target.value) || 1))} /></Field>
+          <Field label="Satuan"><NativeSelect  value={freq} onChange={(e) => setFreq(e.target.value as any)}><NativeSelectOption value="daily">Hari</NativeSelectOption><NativeSelectOption value="weekly">Minggu</NativeSelectOption><NativeSelectOption value="monthly">Bulan</NativeSelectOption><NativeSelectOption value="yearly">Tahun</NativeSelectOption></NativeSelect></Field>
+          <Field label="Mulai"><Input type="date"  value={start} onChange={(e) => setStart(e.target.value)} required /></Field>
+          <Field label="Berakhir (opsional)"><Input type="date"  value={end} onChange={(e) => setEnd(e.target.value)} min={start} /></Field>
         </div>
-        <label className="mb-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+        <label className="mb-3 flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={auto} onCheckedChange={(v) => setAuto(v === true)} />
           <span>Posting otomatis saat jatuh tempo<span className="block text-xs muted">Jika dimatikan, Anda akan diminta konfirmasi (cocok untuk tagihan yang nominalnya berubah-ubah).</span></span></label>
         <p className="text-xs muted">Bila tanggal mulai sudah lewat, transaksi yang terlewat akan langsung diposting.</p>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy}>Simpan</button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy}>Simpan</Button></div>
       </form>
     </Modal>
   );

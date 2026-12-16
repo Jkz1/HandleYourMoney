@@ -4,7 +4,11 @@ import { api } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { Entry, Goal } from "@/lib/types";
 import { COLORS, daysUntil, EMOJIS, fmtDate, rupiah, todayStr } from "@/lib/format";
-import { ColorPicker, ConfirmModal, Empty, EmojiPicker, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, Progress, useToast } from "@/components/ui";
+import { ColorPicker, ConfirmModal, Empty, EmojiPicker, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, Progress, useToast } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Check, Plus } from "lucide-react";
 
 export default function GoalsPage() {
   const { data, error, reload } = useFetch<Goal[]>("/goals");
@@ -23,16 +27,16 @@ export default function GoalsPage() {
   return (
     <div>
       <PageHeader title="Target tabungan" subtitle={data.length ? `Terkumpul ${rupiah(saved)} dari ${rupiah(target)}` : "Dana darurat, liburan, gadget, dan impian lain"}>
-        <button className="btn btn-primary" onClick={() => setEdit(null)}>+ Target baru</button>
+        <Button variant="default" onClick={() => setEdit(null)}><Plus /> Target baru</Button>
       </PageHeader>
-      {data.length === 0 ? <div className="card"><Empty icon="🐖" title="Belum ada target">Buat target pertama dan catat setoran secara berkala.</Empty></div> : (
+      {data.length === 0 ? <Card ><Empty title="Belum ada target">Buat target pertama dan catat setoran secara berkala.</Empty></Card> : (
         <div className="grid gap-4 md:grid-cols-2">
           {data.map((g) => {
             const pct = Math.min(100, Math.round((g.saved / g.target_amount) * 100)), left = g.target_amount - g.saved;
             const days = g.deadline ? daysUntil(g.deadline) : null;
             const monthsLeft = days !== null && days > 0 ? Math.max(1, Math.ceil(days / 30)) : null;
             return (
-              <div key={g.id} className="card">
+              <Card key={g.id} >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <div className="min-w-0"><div className="truncate text-lg font-semibold">{g.icon} {g.name}</div>{g.note && <div className="truncate text-xs muted">{g.note}</div>}</div>
                   <div className="text-2xl font-bold tabular-nums" style={{ color: g.color }}>{pct}%</div>
@@ -40,16 +44,16 @@ export default function GoalsPage() {
                 <Progress value={g.saved} max={g.target_amount} color={g.color} warn={false} />
                 <div className="mt-2 flex justify-between text-sm"><span className="tabular-nums">{rupiah(g.saved)}</span><span className="tabular-nums muted">{rupiah(g.target_amount)}</span></div>
                 <div className="mt-1 text-xs muted">
-                  {left <= 0 ? "🎉 Target tercapai!" : <>Kurang {rupiah(left)}{g.deadline && ` · tenggat ${fmtDate(g.deadline)}${days !== null && days < 0 ? " (lewat)" : ""}`}{monthsLeft && ` · ± ${rupiah(Math.ceil(left / monthsLeft))}/bulan`}</>}
+                  {left <= 0 ? <span className="inline-flex items-center gap-1"><Check className="size-3.5" aria-hidden />Target tercapai</span> : <>Kurang {rupiah(left)}{g.deadline && ` · tenggat ${fmtDate(g.deadline)}${days !== null && days < 0 ? " (lewat)" : ""}`}{monthsLeft && ` · ± ${rupiah(Math.ceil(left / monthsLeft))}/bulan`}</>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  <button className="btn btn-sm btn-primary" onClick={() => setDep({ goal: g, withdraw: false })}>+ Setor</button>
-                  <button className="btn btn-sm" disabled={g.saved <= 0} onClick={() => setDep({ goal: g, withdraw: true })}>Tarik</button>
-                  <button className="btn btn-sm" onClick={() => setHist(g)}>Riwayat</button>
-                  <button className="btn btn-sm" onClick={() => setEdit(g)}>Ubah</button>
-                  <button className="btn btn-sm btn-ghost text-red-600" onClick={() => setDel(g)}>Hapus</button>
+                  <Button variant="default" size="sm" onClick={() => setDep({ goal: g, withdraw: false })}><Plus /> Setor</Button>
+                  <Button variant="outline" size="sm" disabled={g.saved <= 0} onClick={() => setDep({ goal: g, withdraw: true })}>Tarik</Button>
+                  <Button variant="outline" size="sm" onClick={() => setHist(g)}>Riwayat</Button>
+                  <Button variant="outline" size="sm" onClick={() => setEdit(g)}>Ubah</Button>
+                  <Button variant="ghost" size="sm" className="text-red-600" onClick={() => setDel(g)}>Hapus</Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -83,13 +87,13 @@ function GoalModal({ goal, onClose, onSaved }: { goal: Goal | null; onClose: () 
     <Modal title={goal ? "Ubah target" : "Target baru"} onClose={onClose}>
       <form onSubmit={submit}>
         <ErrorText>{err}</ErrorText>
-        <Field label="Nama target"><input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="mis. Dana darurat" /></Field>
+        <Field label="Nama target"><Input  value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="mis. Dana darurat" /></Field>
         <Field label="Jumlah target"><MoneyInput value={target} onChange={setTarget} required /></Field>
-        <Field label="Tenggat (opsional)"><input type="date" className="input" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
-        <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
+        <Field label="Tenggat (opsional)"><Input type="date"  value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
+        <Field label="Catatan"><Input  value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
         <Field label="Ikon"><EmojiPicker value={icon} onChange={setIcon} emojis={EMOJIS} /></Field>
         <Field label="Warna"><ColorPicker value={color} onChange={setColor} colors={COLORS} /></Field>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy}>Simpan</button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy}>Simpan</Button></div>
       </form>
     </Modal>
   );
@@ -113,10 +117,10 @@ function DepositModal({ goal, withdraw, onClose, onSaved }: { goal: Goal; withdr
       <form onSubmit={submit}>
         <ErrorText>{err}</ErrorText>
         <Field label="Jumlah" hint={withdraw ? `Saldo target: ${rupiah(goal.saved)}` : `Kurang ${rupiah(Math.max(0, goal.target_amount - goal.saved))}`}><MoneyInput value={amount} onChange={setAmount} required autoFocus /></Field>
-        <Field label="Tanggal"><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-        <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>
+        <Field label="Tanggal"><Input type="date"  value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+        <Field label="Catatan"><Input  value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>
         <p className="text-xs muted">Setoran target dicatat terpisah dari saldo akun. Jika uangnya dipindahkan dari akun tertentu, catat juga sebagai transfer.</p>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy || !amount}>Simpan</button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy || !amount}>Simpan</Button></div>
       </form>
     </Modal>
   );
@@ -136,7 +140,7 @@ function HistoryModal({ goal, onClose, onChanged }: { goal: Goal; onClose: () =>
             <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
               <div className="flex-1"><div>{fmtDate(e.date)}</div>{e.note && <div className="text-xs muted">{e.note}</div>}</div>
               <span className={`tabular-nums ${e.amount < 0 ? "text-red-600" : "text-emerald-600"}`}>{e.amount < 0 ? "−" : "+"}{rupiah(Math.abs(e.amount))}</span>
-              <button className="btn btn-ghost btn-sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</button>
+              <Button variant="ghost" size="sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</Button>
             </li>
           ))}
         </ul>

@@ -2,7 +2,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { ErrorText, Field, Wordmark } from "@/components/ui";
+import { ErrorText, Field, Wordmark } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,12 +50,12 @@ export default function LoginPage() {
         <form onSubmit={submit} className="w-full max-w-sm">
           <h1 className="dbl mb-6 pb-3 text-3xl font-extrabold tracking-tight">{mode === "login" ? "Masuk" : "Buat akun pertama"}</h1>
           <ErrorText>{err}</ErrorText>
-          {mode === "register" && <Field label="Nama"><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>}
-          <Field label="Email"><input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus /></Field>
+          {mode === "register" && <Field label="Nama"><Input  value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>}
+          <Field label="Email"><Input type="email"  value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus /></Field>
           <Field label="Password" hint={mode === "register" ? "Minimal 8 karakter" : undefined}>
-            <input type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            <Input type="password"  value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
           </Field>
-          <button className="btn btn-primary mt-2 w-full py-2.5" disabled={busy}>{busy ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}</button>
+          <Button variant="default" className="mt-2 w-full py-2.5" disabled={busy}>{busy ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}</Button>
           {open && (
             <button type="button" className="mt-4 w-full text-center text-sm text-brand-600 underline-offset-4 hover:underline" onClick={() => setMode(mode === "login" ? "register" : "login")}>
               {mode === "login" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}

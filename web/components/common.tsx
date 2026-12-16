@@ -1,6 +1,16 @@
 "use client";
-import { createContext, ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useState } from "react";
+import { toast as sonner } from "sonner";
 import { monthLabel, shiftMonth } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Progress as UiProgress } from "@/components/ui/progress";
+import { Toaster } from "@/components/ui/sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // ---------- Wordmark ----------
 /** Wordmark dari tipografi: "my" miring, "Finance" tegak, dengan garis ganda akuntan di bawahnya (motif identitas). */
@@ -14,59 +24,36 @@ export function Wordmark({ className = "" }: { className?: string }) {
 }
 
 // ---------- Toast ----------
+// Pemberitahuan memakai Sonner (ShadCN). API useToast tetap sama agar semua halaman tidak perlu diubah.
 interface ToastCtx { toast: (msg: string, type?: "ok" | "err") => void }
 const ToastContext = createContext<ToastCtx>({ toast: () => {} });
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<{ id: number; msg: string; type: "ok" | "err" }[]>([]);
   const toast = useCallback((msg: string, type: "ok" | "err" = "ok") => {
-    const id = Date.now() + Math.random();
-    setItems((s) => [...s, { id, msg, type }]);
-    setTimeout(() => setItems((s) => s.filter((x) => x.id !== id)), 4000);
+    if (type === "err") sonner.error(msg, { duration: 6000 });
+    else sonner.success(msg, { duration: 4000 });
   }, []);
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={`pointer-events-auto max-w-md rounded-md px-4 py-2 text-sm text-white shadow-lg ${t.type === "ok" ? "bg-slate-800 dark:bg-slate-700" : "bg-red-600"}`}>
-            {t.msg}
-          </div>
-        ))}
-      </div>
+      <Toaster position="bottom-center" offset={24} mobileOffset={{ bottom: 88 }} />
     </ToastContext.Provider>
   );
 }
 
 // ---------- Modal ----------
+// Dialog ShadCN (Radix): fokus terkunci di dalam, Escape dan klik di luar menutup, fokus kembali ke pemicu.
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    ref.current?.querySelector<HTMLElement>("input,select,textarea,button")?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      prev?.focus?.();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className={`max-h-[92vh] w-full overflow-y-auto rounded-t-lg bg-white p-5 shadow-xl dark:bg-slate-900 sm:rounded-lg ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-xl font-bold">{title}</h2>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Tutup">✕</button>
-        </div>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent aria-describedby={undefined} className={`block max-h-[92vh] overflow-y-auto overflow-x-hidden ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
+        <DialogHeader className="mb-4 pr-10 text-left">
+          <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
+        </DialogHeader>
         {children}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -76,26 +63,31 @@ export function ConfirmModal({ title, message, confirmLabel = "Hapus", onConfirm
 }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Modal title={title} onClose={onClose}>
-      <div className="mb-5 text-sm text-slate-600 dark:text-slate-300">{message}</div>
-      <div className="flex justify-end gap-2">
-        <button className="btn" onClick={onClose}>Batal</button>
-        <button className="btn btn-danger" disabled={busy} onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); } }}>
-          {busy ? "Memproses…" : confirmLabel}
-        </button>
-      </div>
-    </Modal>
+    <AlertDialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-xl font-bold">{title}</AlertDialogTitle>
+          <AlertDialogDescription asChild><div>{message}</div></AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
+          <Button variant="destructive" disabled={busy} onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); } }}>
+            {busy ? "Memproses…" : confirmLabel}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
 // ---------- Form ----------
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="mb-3 block">
-      <span className="label">{label}</span>
+    <Label className="mb-3 min-w-0 flex-col items-stretch gap-1.5 text-xs font-medium leading-normal text-muted-foreground">
+      <span>{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs muted">{hint}</span>}
-    </label>
+      {hint && <span className="text-xs font-normal">{hint}</span>}
+    </Label>
   );
 }
 
@@ -107,7 +99,7 @@ export function MoneyInput({ value, onChange, allowNegative, ...rest }: {
   return (
     <div className="relative">
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm muted">Rp</span>
-      <input className="input pl-9 text-right tabular-nums" inputMode="numeric" value={text} {...rest}
+      <Input className="pl-9 text-right tabular-nums" inputMode="numeric" value={text} {...rest}
         onChange={(e) => {
           const raw = e.target.value;
           const neg = allowNegative && raw.trim().startsWith("-");
@@ -137,12 +129,11 @@ export function PageHeader({ title, children, subtitle }: { title: string; subti
   );
 }
 
-export function Empty({ icon = "📭", title, children }: { icon?: string; title: string; children?: ReactNode }) {
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="mb-2 text-3xl opacity-60 grayscale" aria-hidden>{icon}</div>
+    <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
       <div className="font-medium">{title}</div>
-      {children && <div className="mt-1 text-sm muted">{children}</div>}
+      {children && <div className="mt-1 max-w-sm text-sm muted">{children}</div>}
     </div>
   );
 }
@@ -153,10 +144,10 @@ export function Loading() {
 
 export function ErrorBox({ error, retry }: { error: string; retry?: () => void }) {
   return (
-    <div className="card text-center" role="alert">
+    <Card className="text-center" role="alert">
       <div className="mb-2 text-red-600 dark:text-red-400">{error}</div>
-      {retry && <button className="btn btn-sm" onClick={retry}>Coba lagi</button>}
-    </div>
+      {retry && <Button variant="outline" size="sm" onClick={retry}>Coba lagi</Button>}
+    </Card>
   );
 }
 
@@ -164,25 +155,21 @@ export function Progress({ value, max, color, warn = true }: { value: number; ma
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const over = max > 0 && value > max;
   const bg = warn ? (over ? "#c2452d" : pct >= 80 ? "#c9a227" : color || "#3e8f69") : color || "#3e8f69";
-  return (
-    <div className="h-2 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-700" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-sm transition-all" style={{ width: `${pct}%`, background: bg }} />
-    </div>
-  );
+  return <UiProgress value={pct} indicatorColor={bg} />;
 }
 
 export function MonthNav({ month, onChange }: { month: string; onChange: (m: string) => void }) {
   return (
     <div className="flex items-center gap-1">
-      <button className="btn btn-sm" onClick={() => onChange(shiftMonth(month, -1))} aria-label="Bulan sebelumnya">‹</button>
+      <Button variant="outline" size="icon-sm" onClick={() => onChange(shiftMonth(month, -1))} aria-label="Bulan sebelumnya"><ChevronLeft /></Button>
       <div className="relative">
-        <div className="input pointer-events-none w-40 py-1.5 text-center font-medium" style={{ fontFamily: "var(--font-display)" }}>{monthLabel(month)}</div>
+        <div className="pointer-events-none flex h-8 w-40 items-center justify-center rounded-md border border-input bg-transparent px-3 text-sm font-medium dark:bg-input/30" style={{ fontFamily: "var(--font-display)" }}>{monthLabel(month)}</div>
         <input type="month" value={month} aria-label={`Pilih bulan, saat ini ${monthLabel(month)}`}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           onClick={(e) => (e.currentTarget as HTMLInputElement).showPicker?.()}
           onChange={(e) => e.target.value && onChange(e.target.value)} />
       </div>
-      <button className="btn btn-sm" onClick={() => onChange(shiftMonth(month, 1))} aria-label="Bulan berikutnya">›</button>
+      <Button variant="outline" size="icon-sm" onClick={() => onChange(shiftMonth(month, 1))} aria-label="Bulan berikutnya"><ChevronRight /></Button>
     </div>
   );
 }

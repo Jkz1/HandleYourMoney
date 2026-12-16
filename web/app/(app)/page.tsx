@@ -5,16 +5,19 @@ import { api } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { Dashboard } from "@/lib/types";
 import { compact, fmtDate, FREQ, monthLabel, monthStr, relativeDay, rupiah } from "@/lib/format";
-import { Amount, Empty, ErrorBox, Loading, MonthNav, PageHeader, Progress, useToast } from "@/components/ui";
+import { Amount, Empty, ErrorBox, Loading, MonthNav, PageHeader, Progress, useToast } from "@/components/common";
 import { DailyArea, Donut, FlowBars } from "@/components/charts";
 import { TxItem } from "@/components/txitem";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ArrowDown, ArrowLeftRight, ArrowUp, Repeat } from "lucide-react";
 
 function Delta({ cur, prev, good }: { cur: number; prev: number; good: "up" | "down" }) {
   if (!prev) return <span className="text-xs muted">belum ada data bulan lalu</span>;
   const pct = Math.round(((cur - prev) / prev) * 100);
   if (pct === 0) return <span className="text-xs muted">sama dengan bulan lalu</span>;
   const up = pct > 0, isGood = (good === "up") === up;
-  return <span className={`text-xs ${isGood ? "text-emerald-600" : "text-red-600"}`}>{up ? "▲" : "▼"} {Math.abs(pct)}% vs bulan lalu</span>;
+  return <span className={`inline-flex items-center gap-1 text-xs ${isGood ? "text-emerald-600" : "text-red-600"}`}>{up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}{Math.abs(pct)}% vs bulan lalu</span>;
 }
 
 export default function DashboardPage() {
@@ -107,18 +110,18 @@ export default function DashboardPage() {
           <SecHead title="Arus kas 6 bulan terakhir" />
           <FlowBars data={d.cashflow} />
         </section>
-        <section className="card">
+        <Card >
           <h2 className="mb-3 text-xl font-bold">Pengeluaran per kategori</h2>
-          {d.categories.length ? <Donut data={d.categories} /> : <Empty icon="🍩" title="Belum ada pengeluaran bulan ini" />}
-        </section>
+          {d.categories.length ? <Donut data={d.categories} /> : <Empty title="Belum ada pengeluaran bulan ini" />}
+        </Card>
       </div>
 
       {/* Baris 3: susunan dibalik, daftar sempit di kiri, grafik lebar di kanan */}
       <div className="mb-8 grid gap-5 lg:grid-cols-[1fr_2fr]">
-        <section className="card">
+        <Card >
           <SecHead title="Anggaran" href="/budgets" />
           {d.budgets.items.length === 0 ? (
-            <Empty icon="🎯" title="Belum ada anggaran">Atur batas pengeluaran per kategori di menu Anggaran.</Empty>
+            <Empty title="Belum ada anggaran">Atur batas pengeluaran per kategori di menu Anggaran.</Empty>
           ) : (
             <>
               <div className="mb-4 text-sm">
@@ -137,7 +140,7 @@ export default function DashboardPage() {
               </ul>
             </>
           )}
-        </section>
+        </Card>
         <section className="sheet">
           <SecHead title="Pengeluaran harian" />
           <DailyArea data={d.daily} />
@@ -148,18 +151,18 @@ export default function DashboardPage() {
       <div className="mb-8 grid gap-5 lg:grid-cols-5">
         <section className="sheet lg:col-span-3">
           <SecHead title="Transaksi terbaru" href="/transactions" link="Semua" />
-          {d.recent.length === 0 ? <Empty icon="🧾" title="Belum ada transaksi">Tekan tombol + untuk mencatat transaksi pertama.</Empty> : (
+          {d.recent.length === 0 ? <Empty title="Belum ada transaksi">Tekan tombol + untuk mencatat transaksi pertama.</Empty> : (
             <ul className="ledger">{d.recent.map((t) => <li key={t.id}><TxItem tx={t} /></li>)}</ul>
           )}
         </section>
 
-        <section className="card lg:col-span-2">
+        <Card className="lg:col-span-2">
           <SecHead title="Tagihan dan berulang" href="/recurring" />
-          {d.upcoming.length === 0 ? <Empty icon="🔁" title="Tidak ada jadwal dalam 14 hari ke depan" /> : (
+          {d.upcoming.length === 0 ? <Empty title="Tidak ada jadwal dalam 14 hari ke depan" /> : (
             <ul className="ledger">
               {d.upcoming.map((u) => (
                 <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm">
-                  <span className="text-xl" aria-hidden>{u.category_icon || (u.kind === "transfer" ? "🔀" : "🔁")}</span>
+                  {u.category_icon ? <span className="text-xl" aria-hidden>{u.category_icon}</span> : u.kind === "transfer" ? <ArrowLeftRight className="size-5 text-muted-foreground" aria-hidden /> : <Repeat className="size-5 text-muted-foreground" aria-hidden />}
                   <div className="min-w-0 flex-1 basis-32">
                     <div className="truncate font-medium">{u.note || u.category_name || "Transfer"}</div>
                     <div className={`text-xs ${u.next_date < d.today ? "text-red-600" : "muted"}`}>{fmtDate(u.next_date)} · {relativeDay(u.next_date, d.today)} · tiap {u.interval_n > 1 ? u.interval_n + " " : ""}{FREQ[u.frequency]}</div>
@@ -167,15 +170,15 @@ export default function DashboardPage() {
                   <Amount value={u.amount} kind={u.kind} />
                   {!u.auto_post && u.next_date <= d.today && (
                     <div className="flex basis-full gap-1 pl-9">
-                      <button className="btn btn-sm btn-primary" onClick={() => act(u.id, "post")}>Posting</button>
-                      <button className="btn btn-sm" onClick={() => act(u.id, "skip")}>Lewati</button>
+                      <Button variant="default" size="sm" onClick={() => act(u.id, "post")}>Posting</Button>
+                      <Button variant="outline" size="sm" onClick={() => act(u.id, "skip")}>Lewati</Button>
                     </div>
                   )}
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
       </div>
 
       {/* Baris 5: dua kolom datar dipisah garis tegak */}
@@ -195,7 +198,7 @@ export default function DashboardPage() {
 
         <section className="sheet lg:pl-8">
           <SecHead title="Target tabungan" href="/goals" />
-          {d.goals.length === 0 ? <Empty icon="🐖" title="Belum ada target" /> : (
+          {d.goals.length === 0 ? <Empty title="Belum ada target" /> : (
             <ul className="space-y-3">
               {d.goals.map((g) => (
                 <li key={g.id} className="text-sm">

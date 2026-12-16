@@ -3,8 +3,12 @@ import { FormEvent, useState } from "react";
 import { api } from "@/lib/api";
 import { Category } from "@/lib/types";
 import { COLORS, EMOJIS } from "@/lib/format";
-import { ColorPicker, ConfirmModal, EmojiPicker, ErrorText, Field, Modal, PageHeader, useToast } from "@/components/ui";
+import { ColorPicker, ConfirmModal, EmojiPicker, ErrorText, Field, Modal, PageHeader, useToast } from "@/components/common";
 import { useMaster } from "@/components/master";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Plus } from "lucide-react";
 
 export default function CategoriesPage() {
   const { categories, reload } = useMaster();
@@ -17,22 +21,22 @@ export default function CategoriesPage() {
     catch (e: any) { toast(e.message, "err"); }
   }
   const col = (kind: "expense" | "income", title: string) => (
-    <section className="card">
+    <Card >
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-bold">{title}</h2>
-        <button className="btn btn-sm" onClick={() => setEdit({ kind })}>+ Tambah</button>
+        <Button variant="outline" size="sm" onClick={() => setEdit({ kind })}><Plus /> Tambah</Button>
       </div>
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {categories.filter((c) => c.kind === kind).map((c) => (
           <li key={c.id} className="flex items-center gap-3 py-2 text-sm">
             <span className="flex h-9 w-9 items-center justify-center rounded-full text-lg" style={{ background: c.color + "30" }}>{c.icon}</span>
             <div className="min-w-0 flex-1"><div className="truncate font-medium">{c.name}</div><div className="text-xs muted">{c.tx_count} transaksi</div></div>
-            <button className="btn btn-ghost btn-sm" onClick={() => setEdit(c)} aria-label={`Ubah ${c.name}`}>✏️</button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setDel(c)} aria-label={`Hapus ${c.name}`}>🗑️</button>
+            <Button variant="ghost" size="sm" onClick={() => setEdit(c)} aria-label={`Ubah ${c.name}`}>✏️</Button>
+            <Button variant="ghost" size="sm" onClick={() => setDel(c)} aria-label={`Hapus ${c.name}`}>🗑️</Button>
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
   return (
     <div>
@@ -63,10 +67,10 @@ function CategoryModal({ cat, onClose, onSaved }: { cat: Partial<Category>; onCl
     <Modal title={`${cat.id ? "Ubah" : "Tambah"} kategori ${cat.kind === "income" ? "pemasukan" : "pengeluaran"}`} onClose={onClose}>
       <form onSubmit={submit}>
         <ErrorText>{err}</ErrorText>
-        <Field label="Nama"><input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50} /></Field>
+        <Field label="Nama"><Input  value={name} onChange={(e) => setName(e.target.value)} required maxLength={50} /></Field>
         <Field label="Ikon"><EmojiPicker value={icon} onChange={setIcon} emojis={EMOJIS} /></Field>
         <Field label="Warna"><ColorPicker value={color} onChange={setColor} colors={COLORS} /></Field>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy}>Simpan</button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy}>Simpan</Button></div>
       </form>
     </Modal>
   );

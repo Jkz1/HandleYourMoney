@@ -4,7 +4,12 @@ import { api } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { Debt, Entry } from "@/lib/types";
 import { daysUntil, fmtDate, relativeDay, rupiah, todayStr } from "@/lib/format";
-import { ConfirmModal, Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, Progress, useToast } from "@/components/ui";
+import { ConfirmModal, Empty, ErrorBox, ErrorText, Field, Loading, Modal, MoneyInput, PageHeader, Progress, useToast } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Check, Plus } from "lucide-react";
 
 export default function DebtsPage() {
   const { data, error, reload } = useFetch<Debt[]>("/debts");
@@ -27,23 +32,23 @@ export default function DebtsPage() {
   return (
     <div>
       <PageHeader title="Utang & Piutang" subtitle="Catat pinjaman dan cicilan yang belum lunas">
-        <button className="btn btn-primary" onClick={() => setEdit(null)}>+ Tambah</button>
+        <Button variant="default" onClick={() => setEdit(null)}><Plus /> Tambah</Button>
       </PageHeader>
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <button onClick={() => setTab("debt")} className={`card text-left ${tab === "debt" ? "ring-2 ring-brand-500" : ""}`}><div className="text-xs muted">Utang saya</div><div className="text-xl font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(sum("debt"))}</div></button>
-        <button onClick={() => setTab("receivable")} className={`card text-left ${tab === "receivable" ? "ring-2 ring-brand-500" : ""}`}><div className="text-xs muted">Piutang (uang saya di orang lain)</div><div className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(sum("receivable"))}</div></button>
+        <button onClick={() => setTab("debt")} aria-pressed={tab === "debt"} className={`min-w-0 rounded-md border bg-card p-4 text-left ${tab === "debt" ? "ring-2 ring-ring" : ""}`}><div className="text-xs muted">Utang saya</div><div className="text-xl font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(sum("debt"))}</div></button>
+        <button onClick={() => setTab("receivable")} aria-pressed={tab === "receivable"} className={`min-w-0 rounded-md border bg-card p-4 text-left ${tab === "receivable" ? "ring-2 ring-ring" : ""}`}><div className="text-xs muted">Piutang (uang saya di orang lain)</div><div className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(sum("receivable"))}</div></button>
       </div>
-      {doneCount > 0 && <label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Tampilkan yang sudah lunas ({doneCount})</label>}
-      {list.length === 0 ? <div className="card"><Empty icon="🤝" title={tab === "debt" ? "Tidak ada utang aktif" : "Tidak ada piutang aktif"} /></div> : (
+      {doneCount > 0 && <label className="mb-3 flex items-center gap-2 text-sm"><Checkbox checked={showDone} onCheckedChange={(v) => setShowDone(v === true)} /> Tampilkan yang sudah lunas ({doneCount})</label>}
+      {list.length === 0 ? <Card ><Empty title={tab === "debt" ? "Tidak ada utang aktif" : "Tidak ada piutang aktif"} /></Card> : (
         <div className="grid gap-4 md:grid-cols-2">
           {list.map((d) => {
             const rem = d.principal - d.paid, done = rem <= 0;
             const days = d.due_date ? daysUntil(d.due_date) : null;
             return (
-              <div key={d.id} className={`card ${done ? "opacity-70" : ""}`}>
+              <Card key={d.id} className={done ? "opacity-70" : ""}>
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <div className="min-w-0"><div className="truncate font-semibold">{d.person}</div>{d.note && <div className="truncate text-xs muted">{d.note}</div>}</div>
-                  <div className="text-right"><div className="text-lg font-bold tabular-nums">{done ? "Lunas ✓" : rupiah(rem)}</div>{!done && <div className="text-xs muted">sisa dari {rupiah(d.principal)}</div>}</div>
+                  <div className="text-right"><div className="text-lg font-bold tabular-nums">{done ? <span className="inline-flex items-center gap-1"><Check className="size-4" aria-hidden />Lunas</span> : rupiah(rem)}</div>{!done && <div className="text-xs muted">sisa dari {rupiah(d.principal)}</div>}</div>
                 </div>
                 <Progress value={d.paid} max={d.principal} warn={false} color={tab === "debt" ? "#c2452d" : "#3e8f69"} />
                 <div className="mt-2 text-xs muted">
@@ -51,12 +56,12 @@ export default function DebtsPage() {
                   {d.due_date && !done && <span className={days! < 0 ? "font-semibold text-red-600" : days! <= 7 ? "text-amber-600" : ""}> · jatuh tempo {fmtDate(d.due_date)} ({relativeDay(d.due_date)})</span>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {!done && <button className="btn btn-sm btn-primary" onClick={() => setPay(d)}>{tab === "debt" ? "Bayar" : "Terima pembayaran"}</button>}
-                  <button className="btn btn-sm" onClick={() => setHist(d)}>Riwayat</button>
-                  <button className="btn btn-sm" onClick={() => setEdit(d)}>Ubah</button>
-                  <button className="btn btn-sm btn-ghost text-red-600" onClick={() => setDel(d)}>Hapus</button>
+                  {!done && <Button variant="default" size="sm" onClick={() => setPay(d)}>{tab === "debt" ? "Bayar" : "Terima pembayaran"}</Button>}
+                  <Button variant="outline" size="sm" onClick={() => setHist(d)}>Riwayat</Button>
+                  <Button variant="outline" size="sm" onClick={() => setEdit(d)}>Ubah</Button>
+                  <Button variant="ghost" size="sm" className="text-red-600" onClick={() => setDel(d)}>Hapus</Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -94,14 +99,14 @@ function DebtModal({ debt, defKind, onClose, onSaved }: { debt: Debt | null; def
           <button type="button" onClick={() => setKind("debt")} className={`rounded-md py-1.5 text-sm font-medium ${kind === "debt" ? "bg-red-600 text-white" : "muted"}`}>Saya berutang</button>
           <button type="button" onClick={() => setKind("receivable")} className={`rounded-md py-1.5 text-sm font-medium ${kind === "receivable" ? "bg-emerald-600 text-white" : "muted"}`}>Orang berutang ke saya</button>
         </div>
-        <Field label={kind === "debt" ? "Kepada siapa" : "Siapa yang berutang"}><input className="input" value={person} onChange={(e) => setPerson(e.target.value)} required maxLength={80} autoFocus /></Field>
+        <Field label={kind === "debt" ? "Kepada siapa" : "Siapa yang berutang"}><Input  value={person} onChange={(e) => setPerson(e.target.value)} required maxLength={80} autoFocus /></Field>
         <Field label="Jumlah pokok"><MoneyInput value={principal} onChange={setPrincipal} required /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Tanggal"><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-          <Field label="Jatuh tempo"><input type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} min={date} /></Field>
+          <Field label="Tanggal"><Input type="date"  value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          <Field label="Jatuh tempo"><Input type="date"  value={due} onChange={(e) => setDue(e.target.value)} min={date} /></Field>
         </div>
-        <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy}>Simpan</button></div>
+        <Field label="Catatan"><Input  value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy}>Simpan</Button></div>
       </form>
     </Modal>
   );
@@ -124,10 +129,10 @@ function PayModal({ debt, onClose, onSaved }: { debt: Debt; onClose: () => void;
       <form onSubmit={submit}>
         <ErrorText>{err}</ErrorText>
         <Field label="Jumlah" hint={`Sisa ${rupiah(rem)}`}><MoneyInput value={amount} onChange={setAmount} required autoFocus /></Field>
-        <Field label="Tanggal"><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-        <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>
+        <Field label="Tanggal"><Input type="date"  value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+        <Field label="Catatan"><Input  value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>
         <p className="text-xs muted">Pembayaran dicatat terpisah dari saldo akun. Catat juga transaksi pengeluaran/pemasukannya bila perlu.</p>
-        <div className="mt-4 flex justify-end gap-2"><button type="button" className="btn" onClick={onClose}>Batal</button><button className="btn btn-primary" disabled={busy || !amount}>Simpan</button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button variant="default" disabled={busy || !amount}>Simpan</Button></div>
       </form>
     </Modal>
   );
@@ -147,7 +152,7 @@ function HistModal({ debt, onClose, onChanged }: { debt: Debt; onClose: () => vo
             <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
               <div className="flex-1"><div>{fmtDate(e.date)}</div>{e.note && <div className="text-xs muted">{e.note}</div>}</div>
               <span className="tabular-nums">{rupiah(e.amount)}</span>
-              <button className="btn btn-ghost btn-sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</button>
+              <Button variant="ghost" size="sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</Button>
             </li>
           ))}
         </ul>
