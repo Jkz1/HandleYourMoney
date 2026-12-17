@@ -7,7 +7,8 @@ import { useMaster } from "@/components/master";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Download } from "lucide-react";
+import { Check, Download } from "lucide-react";
+import { applyPalette, DEFAULT_PALETTE, PALETTES } from "@/lib/theme";
 import { Switch } from "@/components/ui/switch";
 
 export default function SettingsPage() {
@@ -20,7 +21,12 @@ export default function SettingsPage() {
   const [dark, setDark] = useState(false);
   const [reset, setReset] = useState(false);
 
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const [palette, setPalette] = useState(DEFAULT_PALETTE);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+    setPalette(document.documentElement.getAttribute("data-palette") || DEFAULT_PALETTE);
+  }, []);
+  function choosePalette(id: string) { setPalette(id); applyPalette(id); }
   function setTheme(d: boolean) {
     setDark(d);
     document.documentElement.classList.toggle("dark", d);
@@ -53,6 +59,22 @@ export default function SettingsPage() {
         <Card >
           <h2 className="mb-3 font-bold">Tampilan</h2>
           <label className="flex items-center gap-3 text-sm"><Switch checked={dark} onCheckedChange={(v) => setTheme(v)} /> Mode gelap</label>
+          <p id="palet-label" className="mb-2 mt-5 text-sm font-semibold">Palet warna</p>
+          <div role="radiogroup" aria-labelledby="palet-label" className="grid gap-2 sm:grid-cols-2">
+            {PALETTES.map((p) => (
+              <button key={p.id} type="button" role="radio" aria-checked={palette === p.id} onClick={() => choosePalette(p.id)}
+                className={`flex min-h-11 items-center gap-3 rounded-md border p-3 text-left transition-colors hover:bg-muted ${palette === p.id ? "border-primary ring-1 ring-primary" : "border-border"}`}>
+                <span aria-hidden className="flex shrink-0 overflow-hidden rounded-sm border border-border">
+                  {p.swatch.map((c) => <span key={c} className="block h-8 w-5" style={{ background: c }} />)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold">{p.name}</span>
+                  <span className="muted block text-xs">{p.note}</span>
+                </span>
+                {palette === p.id && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
+              </button>
+            ))}
+          </div>
         </Card>
 
         <Card >

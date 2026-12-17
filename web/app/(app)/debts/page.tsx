@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 
 export default function DebtsPage() {
   const { data, error, reload } = useFetch<Debt[]>("/debts");
@@ -50,7 +50,7 @@ export default function DebtsPage() {
                   <div className="min-w-0"><div className="truncate font-semibold">{d.person}</div>{d.note && <div className="truncate text-xs muted">{d.note}</div>}</div>
                   <div className="text-right"><div className="text-lg font-bold tabular-nums">{done ? <span className="inline-flex items-center gap-1"><Check className="size-4" aria-hidden />Lunas</span> : rupiah(rem)}</div>{!done && <div className="text-xs muted">sisa dari {rupiah(d.principal)}</div>}</div>
                 </div>
-                <Progress value={d.paid} max={d.principal} warn={false} color={tab === "debt" ? "#c2452d" : "#3e8f69"} />
+                <Progress value={d.paid} max={d.principal} warn={false} color={tab === "debt" ? "var(--chart-expense)" : "var(--chart-income)"} />
                 <div className="mt-2 text-xs muted">
                   Dibuat {fmtDate(d.date)}
                   {d.due_date && !done && <span className={days! < 0 ? "font-semibold text-red-600" : days! <= 7 ? "text-amber-600" : ""}> · jatuh tempo {fmtDate(d.due_date)} ({relativeDay(d.due_date)})</span>}
@@ -152,7 +152,7 @@ function HistModal({ debt, onClose, onChanged }: { debt: Debt; onClose: () => vo
             <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
               <div className="flex-1"><div>{fmtDate(e.date)}</div>{e.note && <div className="text-xs muted">{e.note}</div>}</div>
               <span className="tabular-nums">{rupiah(e.amount)}</span>
-              <Button variant="ghost" size="sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</Button>
+              <Button variant="ghost" size="icon-sm" onClick={() => remove(e.id)} aria-label="Hapus"><Trash2 /></Button>
             </li>
           ))}
         </ul>

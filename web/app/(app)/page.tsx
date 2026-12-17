@@ -57,10 +57,10 @@ export default function DashboardPage() {
             <div className="num mt-1 text-3xl font-extrabold sm:text-4xl lg:text-5xl xl:text-6xl">{rupiah(d.net_worth)}</div>
             <div className="mt-1 text-sm panel-muted">{d.accounts.filter((a) => !a.archived).length} akun aktif</div>
           </div>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-t border-white/25 pt-3">
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-t border-current/25 pt-3">
             <div>
               <div className="text-sm panel-muted">{balance >= 0 ? "Selisih bulan ini" : "Defisit bulan ini"}</div>
-              <div className={`num text-2xl font-semibold ${balance < 0 ? "text-red-200" : ""}`}>{rupiah(balance)}</div>
+              <div className={`num text-2xl font-semibold ${balance < 0 ? "panel-bad" : "panel-pos"}`}>{rupiah(balance)}</div>
             </div>
             <div className="text-sm panel-muted">{rate === null ? "Belum ada pemasukan" : `Rasio tabungan ${rate}%`}</div>
           </div>

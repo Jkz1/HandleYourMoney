@@ -61,7 +61,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return (
       <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
         onMouseEnter={() => prefetchPage(n.href)} onFocus={() => prefetchPage(n.href)} onTouchStart={() => prefetchPage(n.href)}
-        className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${active ? "bg-slate-900 font-semibold text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+        className="rail-link flex items-center gap-3 rounded-md px-3 py-2 text-sm transition">
         <NavIcon Icon={Icon} className="size-[18px] shrink-0" />
         {n.label}
       </Link>
@@ -69,7 +69,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   };
   const groups = () => GROUPS.map((g) => (
     <div key={g} className="mb-4">
-      <div className="mb-1 px-3 text-sm italic text-slate-500 dark:text-slate-400" style={{ fontFamily: "var(--font-display)" }}>{g}</div>
+      <div className="rail-group mb-1 px-3 text-sm italic" style={{ fontFamily: "var(--font-display)" }}>{g}</div>
       <div className="flex flex-col gap-0.5">{NAV.filter((n) => n.group === g).map((n) => link(n))}</div>
     </div>
   ));
@@ -80,10 +80,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <ToastProvider>
         <div className="min-h-screen md:flex">
           {/* sidebar desktop */}
-          <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-slate-100 p-4 dark:border-slate-800 dark:bg-slate-900 md:flex">
+          <aside className="rail sticky top-0 hidden h-screen w-60 shrink-0 flex-col p-4 md:flex">
             <div className="mb-8 px-3 pt-1"><Wordmark /></div>
             <nav className="flex-1 overflow-y-auto" aria-label="Menu utama">{groups()}</nav>
-            <div className="mt-3 truncate border-t border-slate-300 px-3 pt-3 text-xs muted dark:border-slate-800">{user.name || user.email}</div>
+            <div className="rail-group mt-3 truncate border-t border-current/20 px-3 pt-3 text-xs">{user.name || user.email}</div>
           </aside>
 
           {/* header mobile */}
@@ -94,7 +94,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
           {/* menu samping mobile: Sheet ShadCN (fokus terkunci, Escape dan klik di luar menutup) */}
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetContent side="right" onCloseAutoFocus={(e) => { e.preventDefault(); menuBtn.current?.focus(); }} className="w-64 overflow-y-auto bg-slate-100 p-4 dark:bg-slate-900 md:hidden">
+            <SheetContent side="right" onCloseAutoFocus={(e) => { e.preventDefault(); menuBtn.current?.focus(); }} className="rail w-64 overflow-y-auto border-0 bg-[var(--rail-bg)] p-4 text-[var(--rail-fg)] md:hidden">
               <SheetHeader className="mb-2 p-0 pl-3 text-left">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">Daftar halaman myFinance</SheetDescription>
@@ -128,7 +128,7 @@ function MobileLink({ n, path }: { n: (typeof NAV)[number]; path: string }) {
   return (
     <Link href={n.href} aria-current={active ? "page" : undefined}
       onTouchStart={() => prefetchPage(n.href)}
-      className={`-mt-px flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] ${active ? "border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100" : "border-transparent muted"}`}>
+      className={`-mt-px flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] ${active ? "border-brand-600 font-semibold text-brand-600 dark:border-brand-400 dark:text-brand-400" : "border-transparent muted"}`}>
       <NavIcon Icon={Icon} className="size-5" />
       {n.label.split(" ")[0]}
     </Link>

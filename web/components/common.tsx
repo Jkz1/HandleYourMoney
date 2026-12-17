@@ -18,7 +18,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-block text-xl leading-none tracking-tight ${className}`} style={{ fontFamily: "var(--font-display)" }}>
       <i className="font-normal">my</i><b className="font-extrabold">Finance</b>
-      <span aria-hidden className="mt-1 block h-[5px] border-y border-current opacity-60" />
+      <span aria-hidden className="mt-1 block h-[5px] border-y border-brand-400" />
     </span>
   );
 }
@@ -154,7 +154,8 @@ export function ErrorBox({ error, retry }: { error: string; retry?: () => void }
 export function Progress({ value, max, color, warn = true }: { value: number; max: number; color?: string; warn?: boolean }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const over = max > 0 && value > max;
-  const bg = warn ? (over ? "#c2452d" : pct >= 80 ? "#c9a227" : color || "#3e8f69") : color || "#3e8f69";
+  const ok = color || "var(--chart-income)";
+  const bg = warn ? (over ? "var(--chart-expense)" : pct >= 80 ? "var(--chart-warn)" : ok) : ok;
   return <UiProgress value={pct} indicatorColor={bg} />;
 }
 

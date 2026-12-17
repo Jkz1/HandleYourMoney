@@ -34,65 +34,196 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Palet "buku kas": kertas krem, tinta cokelat gelap, satu aksen hijau tua.
+/* Palet "malam berlapis": hitam netral sebagai pusat, hijau hanya aksen kecil (sekitar 7% layar).
+   Kedalaman datang dari lapisan hitam yang bertingkat tipis (latar, kartu, rel, panel), bukan dari warna.
+   Hijau dipakai hanya di tempat yang memang berarti: aksi utama, angka positif, item menu aktif, bar pemasukan, fokus.
+   Merah hanya untuk uang keluar. Mode terang memakai kertas abu netral dengan rel dan panel hitam, jadi hitam tetap pusatnya.
    Skala slate dan warna semantik ditimpa agar seluruh halaman ikut berganti tanpa mengubah tiap kelas.
-   Rasio kontras teks sudah dicek terhadap latar kertas (terang) dan latar tinta (gelap). */
+   Rasio kontras teks sudah dicek di kedua mode. */
 @theme {
-  --color-white: #fcf9f2;
-  --color-slate-50: #f4eee0;
-  --color-slate-100: #ebe3d0;
-  --color-slate-200: #ddd3bc;
-  --color-slate-300: #c7bba0;
-  --color-slate-400: #9a8e72;
-  --color-slate-500: #6b5f47;
-  --color-slate-600: #54493a;
-  --color-slate-700: #3f362a;
-  --color-slate-800: #2b251d;
-  --color-slate-900: #201b15;
-  --color-slate-950: #15110c;
+  --color-white: #fdfdfd;
+  --color-slate-50: #f4f4f5;
+  --color-slate-100: #e8e8ea;
+  --color-slate-200: #d8d8db;
+  --color-slate-300: #bfbfc4;
+  --color-slate-400: #94949a;
+  --color-slate-500: #5e5e65;
+  --color-slate-600: #45454b;
+  --color-slate-700: #2e2e33;
+  --color-slate-800: #1c1c20;
+  --color-slate-900: #121214;
+  --color-slate-950: #0b0b0c;
 
-  --color-brand-50: #e6efe7;
-  --color-brand-100: #cfe2d3;
-  --color-brand-400: #86c9a6;
-  --color-brand-500: #48a076;
-  --color-brand-600: #1f5c45;
-  --color-brand-700: #174838;
+  --color-brand-50: #e6f6ee;
+  --color-brand-100: #c8ebd9;
+  --color-brand-400: #3ddc8f;
+  --color-brand-500: #25b873;
+  --color-brand-600: #0f7a4a;
+  --color-brand-700: #0c5f3a;
 
-  --color-emerald-400: #5fc496;
-  --color-emerald-600: #17694a;
-  --color-red-50: #fbeae4;
-  --color-red-200: #efc3b6;
-  --color-red-400: #f0836b;
-  --color-red-600: #b3321f;
-  --color-red-700: #952915;
-  --color-red-800: #7a2110;
+  --color-emerald-400: #3ddc8f;
+  --color-emerald-600: #0f7a4a;
+  --color-red-50: #fdecea;
+  --color-red-200: #f5c2bc;
+  --color-red-400: #ff7f6e;
+  --color-red-600: #c2392a;
+  --color-red-700: #a32116;
+  --color-red-800: #84190f;
 }
 
 :root {
   --radius: 0.5rem;
-  --background: #f4eee0; --foreground: #201b15;
-  --card: #fcf9f2; --card-foreground: #201b15;
-  --popover: #fcf9f2; --popover-foreground: #201b15;
-  --primary: #1f5c45; --primary-foreground: #fcf9f2;
-  --secondary: #ebe3d0; --secondary-foreground: #2b251d;
-  --muted: #ebe3d0; --muted-foreground: #6b5f47;
-  --accent: #ebe3d0; --accent-foreground: #201b15;
-  --destructive: #b3321f;
-  --border: #ddd3bc; --input: #c7bba0; --ring: #48a076;
+  --background: #f5f5f2; --foreground: #111110;
+  --card: #ffffff; --card-foreground: #0c0c0d;
+  --popover: #ffffff; --popover-foreground: #0c0c0d;
+  --primary: #0f7a4a; --primary-foreground: #ffffff;
+  --secondary: #ecece8; --secondary-foreground: #111110;
+  --muted: #ecece8; --muted-foreground: #5f5f58;
+  --accent: #ecece8; --accent-foreground: #111110;
+  --destructive: #c2392a;
+  --border: #ddddd6; --input: #c8c8c0; --ring: #0f7a4a;
+  --chart-income: #0f7a4a; --chart-expense: #c2392a; --chart-warn: #a8680f;
+  /* Panel fokus: blok hitam dengan semburat hijau tipis di sudut, satu-satunya gradien (penanda hierarki). */
+  --panel-bg: linear-gradient(150deg, #14261d, #0c0c0e); --panel-line: transparent;
+  --panel-fg: #f2f2f3; --panel-muted: #a2a2a9; --panel-bad: #ff9a8c; --panel-pos: #5fe6a2;
+  /* Rel menu: putih di mode terang, dipisah dari kanvas oleh garis tepi; item aktif bertint aksen. */
+  --rail-bg: #ffffff; --rail-line: #ddddd6; --rail-fg: #1a1a18; --rail-muted: #66665f; --rail-hover: rgb(0 0 0 / 0.05);
+  --rail-active-bg: #dff3e8; --rail-active-fg: #0a5a37;
 }
 .dark {
-  --background: #15110c; --foreground: #ebe3d0;
-  --card: #201b15; --card-foreground: #ebe3d0;
-  --popover: #201b15; --popover-foreground: #ebe3d0;
-  --primary: #1f5c45; --primary-foreground: #fcf9f2;
-  --secondary: #2b251d; --secondary-foreground: #ebe3d0;
-  --muted: #2b251d; --muted-foreground: #9a8e72;
-  --accent: #2b251d; --accent-foreground: #ebe3d0;
-  --destructive: #b3321f;
-  --border: #2b251d; --input: #3f362a; --ring: #48a076;
+  --background: #0b0b0c; --foreground: #ededee;
+  --card: #121214; --card-foreground: #ededee;
+  --popover: #17171a; --popover-foreground: #ededee;
+  --primary: #3ddc8f; --primary-foreground: #04150c;
+  --secondary: #1b1b1f; --secondary-foreground: #ededee;
+  --muted: #1b1b1f; --muted-foreground: #9a9aa1;
+  --accent: #1b1b1f; --accent-foreground: #ededee;
+  --destructive: #ff7f6e;
+  --border: #26262a; --input: #36363b; --ring: #3ddc8f;
+  --chart-income: #3ddc8f; --chart-expense: #ff7f6e; --chart-warn: #e5a50a;
+  --panel-bg: linear-gradient(150deg, #14261d, #0f0f11); --panel-line: #25402f;
+  --panel-fg: #f2f2f3; --panel-muted: #a2a2a9; --panel-bad: #ff9a8c; --panel-pos: #5fe6a2;
+  --rail-bg: #0e0e10; --rail-line: #26262a; --rail-fg: #e4e4e6; --rail-muted: #8c8c93; --rail-hover: rgb(255 255 255 / 0.06);
+  --rail-active-bg: #3ddc8f; --rail-active-fg: #04150c;
 }
-:root { color-scheme: light; --tip-bg: #fcf9f2; --tip-fg: #201b15; --tip-line: #ddd3bc; }
-.dark { color-scheme: dark; --tip-bg: #2b251d; --tip-fg: #ebe3d0; --tip-line: #3f362a; }
+:root { color-scheme: light; --tip-bg: #ffffff; --tip-fg: #111110; --tip-line: #ddddd6; }
+.dark { color-scheme: dark; --tip-bg: #17171a; --tip-fg: #ededee; --tip-line: #36363b; }
+
+/* ---------------------------------------------------------------------------------------------
+   Palet pilihan (html[data-palette]). Tanpa atribut = "malam" di atas. Masing-masing disusun dari tiga
+   rona inti ditambah satu aksen, dengan versi terang dan gelap. Skala slate ikut berganti supaya teks
+   redup, garis, dan permukaan sewarna palet. Dasarnya: Samudra (biru laut dan teal), Senja (arang dan
+   mawar kelabu), Hutan (hijau rimba dan mint). Panel fokus memakai gradien tipis sebagai penanda
+   hierarki: hanya satu blok per halaman. Kontras teks tiap palet dicek di kedua mode.
+   --------------------------------------------------------------------------------------------- */
+
+/* Semua palet berpusat pada hitam: alas, kartu, dan rel hampir hitam dengan tint tipis sewarna aksen.
+   Warna palet muncul hanya sebagai aksen dan sebagai gradien tipis di panel fokus (hierarki).
+   Samudra: aksen teal 5bc0be (dari navy 0b132b, 1c2541, 3a506b). */
+html[data-palette="samudra"] {
+  --color-slate-50: #f0f3f8; --color-slate-100: #e2e8f1; --color-slate-200: #d0d9e6; --color-slate-300: #b4c2d6;
+  --color-slate-400: #8d96a4; --color-slate-500: #4d607e; --color-slate-600: #3c424d; --color-slate-700: #2a2e36;
+  --color-slate-800: #1a1d23; --color-slate-900: #121418; --color-slate-950: #0a0b0e;
+  --color-brand-50: #e3f5f4; --color-brand-100: #c5ebe9; --color-brand-400: #5bc0be; --color-brand-500: #3aa8a6; --color-brand-600: #17706f; --color-brand-700: #115755;
+  --color-emerald-400: #5bc0be; --color-emerald-600: #17706f;
+  --background: #eef5f7; --foreground: #0b1b24; --card: #ffffff; --card-foreground: #0b1b24;
+  --popover: #ffffff; --popover-foreground: #0b132b;
+  --primary: #17706f; --primary-foreground: #ffffff;
+  --secondary: #e0edf0; --secondary-foreground: #0b1b24; --muted: #e0edf0; --muted-foreground: #4a6370;
+  --accent: #e0edf0; --accent-foreground: #0b1b24;
+  --border: #cfe0e5; --input: #b2cad2; --ring: #17706f;
+  --chart-income: #17706f; --chart-expense: #c2392a; --chart-warn: #a8680f;
+  --panel-bg: linear-gradient(150deg, #16363c, #0a0b0e); --panel-line: transparent;
+  --panel-fg: #eef4f8; --panel-muted: #b0c3d6; --panel-bad: #ffb0a3; --panel-pos: #7fe3dc;
+  --rail-bg: #ffffff; --rail-line: #cfe0e5; --rail-fg: #0b1b24; --rail-muted: #56707c; --rail-hover: rgb(0 0 0 / 0.05);
+  --rail-active-bg: #d3eeed; --rail-active-fg: #0e5251;
+  --tip-bg: #ffffff; --tip-fg: #0b1b24; --tip-line: #cfe0e5;
+}
+html[data-palette="samudra"].dark {
+  --background: #0a0b0e; --foreground: #e8ecf1; --card: #121418; --card-foreground: #e8ecf1;
+  --popover: #181b20; --popover-foreground: #e8ecf1;
+  --primary: #5bc0be; --primary-foreground: #08182a;
+  --secondary: #1a1d23; --secondary-foreground: #e8ecf1; --muted: #1a1d23; --muted-foreground: #a0a8b4;
+  --accent: #1a1d23; --accent-foreground: #e8ecf1;
+  --border: #262a32; --input: #363c47; --ring: #5bc0be;
+  --chart-income: #5bc0be; --chart-expense: #ff8f7e; --chart-warn: #e5a50a;
+  --panel-bg: linear-gradient(150deg, #16363c, #0d1114); --panel-line: #2a4a52;
+  --panel-fg: #eef6f8; --panel-muted: #b6cddb; --panel-bad: #ffb0a3; --panel-pos: #7fe3dc;
+  --rail-bg: #07080a; --rail-line: #1a1d23; --rail-fg: #dfe7f3; --rail-muted: #8a94a3; --rail-hover: rgb(255 255 255 / 0.06);
+  --rail-active-bg: #5bc0be; --rail-active-fg: #08182a;
+  --tip-bg: #181b20; --tip-fg: #e8ecf1; --tip-line: #363c47;
+}
+
+/* Senja: arang 37353e, 44444e, mawar kelabu 715a5a, kelabu pucat d3dad9. */
+html[data-palette="senja"] {
+  --color-slate-50: #f3f4f4; --color-slate-100: #e6e9e9; --color-slate-200: #d3dad9; --color-slate-300: #bbc2c2;
+  --color-slate-400: #92969b; --color-slate-500: #5d5d67; --color-slate-600: #45444c; --color-slate-700: #2d2c32;
+  --color-slate-800: #1d1c20; --color-slate-900: #151416; --color-slate-950: #0c0b0d;
+  --color-brand-50: #f6ecea; --color-brand-100: #ecd6d2; --color-brand-400: #dcb7b0; --color-brand-500: #b98a84; --color-brand-600: #7a4f4a; --color-brand-700: #603c38;
+  --color-emerald-400: #8fd1a9; --color-emerald-600: #2a7050;
+  --color-red-400: #ff8a7a; --color-red-600: #b83a2e;
+  --background: #f6f0ee; --foreground: #2a2024; --card: #fffdfc; --card-foreground: #2a2024;
+  --popover: #ffffff; --popover-foreground: #2a2930;
+  --primary: #7a4f4a; --primary-foreground: #ffffff;
+  --secondary: #efe4e1; --secondary-foreground: #2a2024; --muted: #efe4e1; --muted-foreground: #6a5555;
+  --accent: #efe4e1; --accent-foreground: #2a2024;
+  --destructive: #b83a2e; --border: #e0d3cf; --input: #c9b8b3; --ring: #7a4f4a;
+  --chart-income: #2a7050; --chart-expense: #b83a2e; --chart-warn: #9a6410;
+  --panel-bg: linear-gradient(150deg, #3b2c30, #0f0e10); --panel-line: transparent;
+  --panel-fg: #f4f1f1; --panel-muted: #d2c6c9; --panel-bad: #ffb3a8; --panel-pos: #a6dfbc;
+  --rail-bg: #ffffff; --rail-line: #e0d3cf; --rail-fg: #2a2024; --rail-muted: #75605f; --rail-hover: rgb(0 0 0 / 0.05);
+  --rail-active-bg: #f1dcd7; --rail-active-fg: #5b3430;
+  --tip-bg: #ffffff; --tip-fg: #2a2024; --tip-line: #e0d3cf;
+}
+html[data-palette="senja"].dark {
+  --background: #0c0b0d; --foreground: #ebeaea; --card: #151416; --card-foreground: #ebeaea;
+  --popover: #1b1a1d; --popover-foreground: #ebeaea;
+  --primary: #dcb7b0; --primary-foreground: #2a1d1b;
+  --secondary: #1d1c20; --secondary-foreground: #ebeaea; --muted: #1d1c20; --muted-foreground: #aaaab0;
+  --accent: #1d1c20; --accent-foreground: #ebeaea;
+  --destructive: #ff8a7a; --border: #2b2a2f; --input: #3b3a41; --ring: #dcb7b0;
+  --chart-income: #8fd1a9; --chart-expense: #ff8a7a; --chart-warn: #e5a50a;
+  --panel-bg: linear-gradient(150deg, #3b2c30, #100f11); --panel-line: #4e3a40;
+  --panel-fg: #f4efef; --panel-muted: #d2c6c9; --panel-bad: #ffb3a8; --panel-pos: #a6dfbc;
+  --rail-bg: #080709; --rail-line: #1d1c20; --rail-fg: #e6e4e5; --rail-muted: #9c9ca3; --rail-hover: rgb(255 255 255 / 0.06);
+  --rail-active-bg: #dcb7b0; --rail-active-fg: #2a1d1b;
+  --tip-bg: #1b1a1d; --tip-fg: #ebeaea; --tip-line: #3b3a41;
+}
+
+/* Hutan: rimba 091413, 285a48, 408a71, mint b0e4cc. */
+html[data-palette="hutan"] {
+  --color-slate-50: #f0f5f3; --color-slate-100: #e1ebe7; --color-slate-200: #cfdcd6; --color-slate-300: #b3c6bd;
+  --color-slate-400: #86a095; --color-slate-500: #4a665a; --color-slate-600: #3a4a43; --color-slate-700: #28312c;
+  --color-slate-800: #171d1a; --color-slate-900: #0f1311; --color-slate-950: #080a09;
+  --color-brand-50: #e4f4ec; --color-brand-100: #c9ead9; --color-brand-400: #9fe0c2; --color-brand-500: #408a71; --color-brand-600: #23604a; --color-brand-700: #1b4a39;
+  --color-emerald-400: #9fe0c2; --color-emerald-600: #23604a;
+  --background: #eef6f0; --foreground: #0a1a15; --card: #fbfefc; --card-foreground: #0a1a15;
+  --popover: #ffffff; --popover-foreground: #0a1a15;
+  --primary: #23604a; --primary-foreground: #ffffff;
+  --secondary: #dff0e6; --secondary-foreground: #0a1a15; --muted: #dff0e6; --muted-foreground: #3f6352;
+  --accent: #dff0e6; --accent-foreground: #0a1a15;
+  --border: #c9e0d2; --input: #a3c7b3; --ring: #23604a;
+  --chart-income: #23604a; --chart-expense: #c2392a; --chart-warn: #a8680f;
+  --panel-bg: linear-gradient(150deg, #1f4a3b, #0b1210); --panel-line: transparent;
+  --panel-fg: #f2faf6; --panel-muted: #c4e2d3; --panel-bad: #ffc2b8; --panel-pos: #b0e4cc;
+  --rail-bg: #ffffff; --rail-line: #c9e0d2; --rail-fg: #0a1a15; --rail-muted: #4f7060; --rail-hover: rgb(0 0 0 / 0.05);
+  --rail-active-bg: #cfeadb; --rail-active-fg: #174733;
+  --tip-bg: #ffffff; --tip-fg: #0a1a15; --tip-line: #c9e0d2;
+}
+html[data-palette="hutan"].dark {
+  --background: #080a09; --foreground: #e6efea; --card: #0f1311; --card-foreground: #e6efea;
+  --popover: #151a17; --popover-foreground: #e6efea;
+  --primary: #9fe0c2; --primary-foreground: #05160f;
+  --secondary: #171d1a; --secondary-foreground: #e6efea; --muted: #171d1a; --muted-foreground: #9ab0a5;
+  --accent: #171d1a; --accent-foreground: #e6efea;
+  --border: #232b27; --input: #333e38; --ring: #9fe0c2;
+  --chart-income: #9fe0c2; --chart-expense: #ff8f7e; --chart-warn: #e5a50a;
+  --panel-bg: linear-gradient(150deg, #1f4a3b, #0b1210); --panel-line: #2f6a55;
+  --panel-fg: #f2faf6; --panel-muted: #c4e2d3; --panel-bad: #ffc2b8; --panel-pos: #b0e4cc;
+  --rail-bg: #060807; --rail-line: #19201c; --rail-fg: #dcece3; --rail-muted: #8aa598; --rail-hover: rgb(255 255 255 / 0.06);
+  --rail-active-bg: #b0e4cc; --rail-active-fg: #07140f;
+  --tip-bg: #151a17; --tip-fg: #e6efea; --tip-line: #333e38;
+}
 
 body { @apply bg-background text-foreground antialiased; font-family: var(--font-sans); }
 
@@ -103,13 +234,7 @@ body { @apply bg-background text-foreground antialiased; font-family: var(--font
   button:disabled, [aria-disabled="true"], input:disabled, select:disabled { cursor: not-allowed; }
 
   * { border-color: var(--border); }
-  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
-
-  /* Tautan beraksen hijau tua terlalu gelap di latar tinta: pakai hijau yang lebih terang. */
-  .dark .text-brand-600, .dark .text-brand-700 { color: var(--color-brand-400); }
-
-  .dark .text-emerald-600 { color: var(--color-emerald-400); }
-  .dark .text-red-600 { color: var(--color-red-400); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
   h1, h2 { font-family: var(--font-display); font-weight: 800; }
 }
@@ -126,14 +251,22 @@ body { @apply bg-background text-foreground antialiased; font-family: var(--font
 }
 
 @layer components {
-  /* Lembar datar: hanya garis tinta di atas, seperti kepala kolom buku besar. Untuk bagian yang tidak perlu dibingkai. */
-  .sheet { @apply min-w-0 border-t-2 border-slate-900 pt-3 dark:border-slate-300; }
+  /* Lembar datar: hanya garis tegas di atas, seperti kepala kolom buku besar. Untuk bagian yang tidak perlu dibingkai. */
+  .sheet { @apply min-w-0 border-t-2 pt-3; border-top-color: var(--primary); }
   /* Panel fokus: satu-satunya blok berwarna penuh di halaman. */
-  .panel { @apply min-w-0 rounded-md bg-brand-700 p-5 text-white; }
-  .panel .muted, .panel-muted { color: rgb(252 249 242 / 0.78); }
+  .panel { @apply min-w-0 rounded-md p-5; background: var(--panel-bg); color: var(--panel-fg); border: 1px solid var(--panel-line); }
+  .panel .muted, .panel-muted { color: var(--panel-muted); }
+  .panel-bad { color: var(--panel-bad); }
+  .panel-pos { color: var(--panel-pos); }
+  /* Rel menu samping: blok putih di atas kanvas hitam (dibalik di mode terang). Tautan dan label mengikuti warna rel. */
+  .rail { background: var(--rail-bg); color: var(--rail-fg); border-right: 1px solid var(--rail-line); }
+  .rail-group { color: var(--rail-muted); }
+  .rail-link { color: var(--rail-fg); }
+  .rail-link:hover { background: var(--rail-hover); }
+  .rail-link[aria-current="page"] { background: var(--rail-active-bg); color: var(--rail-active-fg); font-weight: 700; }
+  .rail :focus-visible { outline-color: currentColor; }
   /* Garis ganda akuntan: motif identitas, dipakai di bawah judul halaman dan total. */
-  .dbl { border-bottom: 4px double var(--color-slate-300); }
-  .dark .dbl { border-bottom-color: var(--color-slate-700); }
+  .dbl { border-bottom: 4px double color-mix(in srgb, var(--primary) 55%, transparent); }
   /* Baris buku besar: pemisah putus-putus. */
   .ledger > li, .ledger > div { border-bottom: 1px dotted var(--color-slate-300); }
   .ledger > li:last-child, .ledger > div:last-child { border-bottom: 0; }
@@ -143,3 +276,9 @@ body { @apply bg-background text-foreground antialiased; font-family: var(--font
 
   .muted { @apply text-slate-500 dark:text-slate-400; }
 }
+
+/* Warna teks bermakna di mode gelap. Sengaja di luar @layer agar menang atas kelas utilitas (text-red-600 dst.)
+   di tempat yang lupa memasang varian dark:. Versi gelap memakai nuansa lebih terang demi kontras di latar hitam. */
+.dark .text-brand-600, .dark .text-brand-700 { color: var(--color-brand-400); }
+.dark .text-emerald-600 { color: var(--color-emerald-400); }
+.dark .text-red-600 { color: var(--color-red-400); }

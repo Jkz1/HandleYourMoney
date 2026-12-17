@@ -8,7 +8,7 @@ import { ColorPicker, ConfirmModal, Empty, EmojiPicker, ErrorBox, ErrorText, Fie
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 
 export default function GoalsPage() {
   const { data, error, reload } = useFetch<Goal[]>("/goals");
@@ -140,7 +140,7 @@ function HistoryModal({ goal, onClose, onChanged }: { goal: Goal; onClose: () =>
             <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
               <div className="flex-1"><div>{fmtDate(e.date)}</div>{e.note && <div className="text-xs muted">{e.note}</div>}</div>
               <span className={`tabular-nums ${e.amount < 0 ? "text-red-600" : "text-emerald-600"}`}>{e.amount < 0 ? "−" : "+"}{rupiah(Math.abs(e.amount))}</span>
-              <Button variant="ghost" size="sm" onClick={() => remove(e.id)} aria-label="Hapus">🗑️</Button>
+              <Button variant="ghost" size="icon-sm" onClick={() => remove(e.id)} aria-label="Hapus"><Trash2 /></Button>
             </li>
           ))}
         </ul>

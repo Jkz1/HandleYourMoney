@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { ArrowLeftRight, Download, Plus, Search, Upload, X } from "lucide-react";
+import { ArrowLeftRight, Download, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -140,7 +140,7 @@ export default function TransactionsPage() {
               <li key={t.id} className="flex items-center gap-2 px-3 py-1">
                 <Checkbox checked={sel.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Pilih transaksi ${t.id}`} />
                 <div className="min-w-0 flex-1"><TxItem tx={t} onClick={() => setEdit(t)} /></div>
-                <Button variant="ghost" size="sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => setDel(t)} aria-label="Hapus"><Trash2 /></Button>
               </li>
             ))}
           </ul>
@@ -166,8 +166,8 @@ export default function TransactionsPage() {
                   <TableCell className="hidden md:table-cell">{t.kind === "transfer" ? `${t.account_name} → ${t.to_account_name}` : t.account_name}</TableCell>
                   <TableCell className="text-right whitespace-nowrap font-medium"><Amount value={t.amount} kind={t.kind} /></TableCell>
                   <TableCell className="text-right whitespace-nowrap">
-                    <Button variant="ghost" size="sm" onClick={() => setEdit(t)} aria-label="Ubah">✏️</Button>
-                    <Button variant="ghost" size="sm" onClick={() => setDel(t)} aria-label="Hapus">🗑️</Button>
+                    <Button variant="ghost" size="icon-sm" onClick={() => setEdit(t)} aria-label="Ubah"><Pencil /></Button>
+                    <Button variant="ghost" size="icon-sm" onClick={() => setDel(t)} aria-label="Hapus"><Trash2 /></Button>
                   </TableCell>
                 </TableRow>
               ))}

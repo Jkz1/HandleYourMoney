@@ -56,5 +56,5 @@ export const ACCOUNT_TYPES: Record<string, string> = {
 export const FREQ: Record<string, string> = { daily: "hari", weekly: "minggu", monthly: "bulan", yearly: "tahun" };
 export const KIND_LABEL: Record<string, string> = { income: "Pemasukan", expense: "Pengeluaran", transfer: "Transfer" };
 
-export const COLORS = ["#c2452d", "#d9772b", "#c9a227", "#6a9a3a", "#2f7a57", "#2a8c8c", "#3e6fa8", "#5b5ea6", "#8a5ba0", "#b84f7f", "#7a6e55", "#4f9a8c"];
+export const COLORS = ["#2fcf7a", "#1fa35c", "#0f7a43", "#8a8a8a", "#b0b0b0", "#6e6e6e", "#e5484d", "#e5a50a", "#f97316", "#4c8bf5", "#14b8a6", "#c084fc"];
 export const EMOJIS = ["🍔", "☕", "🛒", "🚗", "⛽", "🏠", "💡", "📱", "🎬", "🎮", "✈️", "🏥", "💊", "🎓", "👶", "🐶", "🎁", "💼", "💰", "📈", "🏪", "💳", "🛡️", "🤲", "🎯", "👕", "💇", "🔧", "📦", "🎉"];

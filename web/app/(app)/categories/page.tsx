@@ -8,7 +8,7 @@ import { useMaster } from "@/components/master";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 export default function CategoriesPage() {
   const { categories, reload } = useMaster();
@@ -31,8 +31,8 @@ export default function CategoriesPage() {
           <li key={c.id} className="flex items-center gap-3 py-2 text-sm">
             <span className="flex h-9 w-9 items-center justify-center rounded-full text-lg" style={{ background: c.color + "30" }}>{c.icon}</span>
             <div className="min-w-0 flex-1"><div className="truncate font-medium">{c.name}</div><div className="text-xs muted">{c.tx_count} transaksi</div></div>
-            <Button variant="ghost" size="sm" onClick={() => setEdit(c)} aria-label={`Ubah ${c.name}`}>✏️</Button>
-            <Button variant="ghost" size="sm" onClick={() => setDel(c)} aria-label={`Hapus ${c.name}`}>🗑️</Button>
+            <Button variant="ghost" size="icon-sm" onClick={() => setEdit(c)} aria-label={`Ubah ${c.name}`}><Pencil /></Button>
+            <Button variant="ghost" size="icon-sm" onClick={() => setDel(c)} aria-label={`Hapus ${c.name}`}><Trash2 /></Button>
           </li>
         ))}
       </ul>

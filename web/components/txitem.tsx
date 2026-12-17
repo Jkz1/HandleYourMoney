@@ -10,7 +10,7 @@ export function TxItem({ tx, onClick }: { tx: Tx; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div";
   return (
     <Tag onClick={onClick} className="flex w-full items-center gap-3 py-2 text-left text-sm">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-lg" style={{ background: (tx.category_color || "#9a8e72") + "26" }}>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-lg" style={{ background: (tx.category_color || "#8a8a90") + "26" }}>
         {tx.kind === "transfer" ? <ArrowLeftRight className="size-4 text-muted-foreground" aria-hidden /> : tx.category_icon ? tx.category_icon : <Tag className="size-4 text-muted-foreground" aria-hidden />}
       </span>
       <div className="min-w-0 flex-1">

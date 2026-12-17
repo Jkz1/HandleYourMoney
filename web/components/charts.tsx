@@ -3,7 +3,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, Line
 import { CatTotal, FlowPoint, NetPoint } from "@/lib/types";
 import { compact, fmtDate, monthLabel, rupiah } from "@/lib/format";
 
-const INCOME = "#3e8f69", EXPENSE = "#c2452d", AXIS = "currentColor", NET = "#1f5c45";
+const INCOME = "var(--chart-income)", EXPENSE = "var(--chart-expense)", AXIS = "currentColor", NET = "var(--foreground)";
 const tip = {
   contentStyle: { borderRadius: 6, border: "1px solid var(--tip-line)", background: "var(--tip-bg)", color: "var(--tip-fg)", fontSize: 12 },
   labelStyle: { color: "var(--tip-fg)", fontWeight: 600 },
