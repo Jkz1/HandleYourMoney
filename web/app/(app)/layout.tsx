@@ -1,9 +1,12 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { ChartColumn, Gauge, HandCoins, Landmark, LayoutDashboard, Menu, Receipt, Repeat, Settings, Tags, Target, type LucideIcon } from "lucide-react";
+import { prefetchPage } from "@/lib/prefetch";
+import { ChartColumn, Loader2, Gauge, HandCoins, Landmark, LayoutDashboard, Menu, Receipt, Repeat, Settings, Tags, Target, type LucideIcon } from "lucide-react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { queryClient } from "@/lib/query";
 import { User } from "@/lib/types";
 import { MasterProvider } from "@/components/master";
 import { ToastProvider, Loading, Wordmark } from "@/components/common";
@@ -28,6 +31,14 @@ const NAV: { href: string; label: string; group: string; icon: LucideIcon }[] = 
 ];
 const GROUPS = ["Harian", "Rencana", "Catatan"];
 
+/** Ikon menu; berganti spinner selama perpindahan ke halaman itu berlangsung. */
+function NavIcon({ Icon, className }: { Icon: LucideIcon; className: string }) {
+  const { pending } = useLinkStatus();
+  return pending
+    ? <Loader2 className={`${className} animate-spin motion-reduce:animate-none`} strokeWidth={1.75} aria-hidden />
+    : <Icon className={className} strokeWidth={1.75} aria-hidden />;
+}
+
 const MOBILE = ["/", "/transactions", "/budgets", "/reports"];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -49,8 +60,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const Icon = n.icon;
     return (
       <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+        onMouseEnter={() => prefetchPage(n.href)} onFocus={() => prefetchPage(n.href)} onTouchStart={() => prefetchPage(n.href)}
         className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${active ? "bg-slate-900 font-semibold text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
-        <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+        <NavIcon Icon={Icon} className="size-[18px] shrink-0" />
         {n.label}
       </Link>
     );
@@ -63,6 +75,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   ));
 
   return (
+    <QueryClientProvider client={queryClient}>
     <MasterProvider user={user}>
       <ToastProvider>
         <div className="min-h-screen md:flex">
@@ -105,6 +118,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </ToastProvider>
     </MasterProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -113,8 +127,9 @@ function MobileLink({ n, path }: { n: (typeof NAV)[number]; path: string }) {
   const Icon = n.icon;
   return (
     <Link href={n.href} aria-current={active ? "page" : undefined}
+      onTouchStart={() => prefetchPage(n.href)}
       className={`-mt-px flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] ${active ? "border-slate-900 font-semibold text-slate-900 dark:border-slate-100 dark:text-slate-100" : "border-transparent muted"}`}>
-      <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+      <NavIcon Icon={Icon} className="size-5" />
       {n.label.split(" ")[0]}
     </Link>
   );

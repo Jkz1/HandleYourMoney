@@ -1,3 +1,5 @@
+import { queryClient } from "./query";
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -30,6 +32,11 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
       window.location.href = "/login";
     }
     throw new ApiError(res.status, data?.error || `Terjadi kesalahan (${res.status})`);
+  }
+  if (method !== "GET") {
+    // Setelah tulis: login/logout/ganti profil membuang seluruh cache; selain itu cukup ditandai kedaluwarsa.
+    if (path.startsWith("/auth/")) queryClient.clear();
+    else queryClient.invalidateQueries({ queryKey: ["api"] });
   }
   return data as T;
 }

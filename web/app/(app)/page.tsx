@@ -25,12 +25,6 @@ export default function DashboardPage() {
   const { data, error, loading, reload } = useFetch<Dashboard>(`/dashboard?month=${month}`);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const h = () => reload();
-    window.addEventListener("tx-changed", h);
-    return () => window.removeEventListener("tx-changed", h);
-  }, [reload]);
-
   async function act(id: number, what: "post" | "skip") {
     try { await api(`/recurring/${id}/${what}`, { method: "POST" }); toast(what === "post" ? "Transaksi diposting" : "Dilewati"); reload(); }
     catch (e: any) { toast(e.message, "err"); }

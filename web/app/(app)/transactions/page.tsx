@@ -55,7 +55,6 @@ export default function TransactionsPage() {
   const { data, error, loading, reload } = useFetch<TxList>(path);
   const { data: tags } = useFetch<{ tag: string; count: number }[]>("/tags");
 
-  useEffect(() => { const h = () => reload(); window.addEventListener("tx-changed", h); return () => window.removeEventListener("tx-changed", h); }, [reload]);
   useEffect(() => setSel(new Set()), [path]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;

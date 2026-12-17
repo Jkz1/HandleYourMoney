@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TxModal } from "./txmodal";
 
-/** Tombol tambah transaksi; memberi sinyal lewat event "tx-changed" agar halaman memuat ulang. */
+/** Tombol tambah transaksi. Halaman memuat ulang sendiri karena api() menandai cache kedaluwarsa setelah tulis. */
 export function QuickAdd({ fab }: { fab?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
@@ -13,7 +13,7 @@ export function QuickAdd({ fab }: { fab?: boolean }) {
         className={`size-14 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6 ${fab ? "-mt-6" : ""}`}>
         <Plus />
       </Button>
-      {open && <TxModal onClose={() => setOpen(false)} onSaved={() => window.dispatchEvent(new Event("tx-changed"))} />}
+      {open && <TxModal onClose={() => setOpen(false)} onSaved={() => {}} />}
     </>
   );
 }

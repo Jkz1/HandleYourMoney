@@ -4,7 +4,8 @@ import { qs } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { CatTotal, FlowPoint, NetPoint, Tx } from "@/lib/types";
 import { fmtDate, monthBounds, monthStr, rupiah, shiftMonth } from "@/lib/format";
-import { Empty, Loading, PageHeader } from "@/components/common";
+import { Empty, PageHeader } from "@/components/common";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Donut, FlowBars, NetLine } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,16 +61,16 @@ export default function ReportsPage() {
       {!valid && <Card className="text-sm text-red-600">Rentang tanggal tidak valid.</Card>}
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card ><div className="text-xs muted">Pemasukan</div><div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{rupiah(inc)}</div></Card>
-        <Card ><div className="text-xs muted">Pengeluaran</div><div className="font-bold tabular-nums text-red-600 dark:text-red-400">{rupiah(exp)}</div></Card>
-        <Card ><div className="text-xs muted">Selisih</div><div className={`font-bold tabular-nums ${inc - exp < 0 ? "text-red-600" : ""}`}>{rupiah(inc - exp)}</div></Card>
-        <Card ><div className="text-xs muted">Rasio tabungan</div><div className="font-bold tabular-nums">{inc > 0 ? Math.round(((inc - exp) / inc) * 100) + "%" : "-"}</div><div className="text-xs muted">rata-rata keluar {rupiah(Math.round(exp / months))}/bln</div></Card>
+        <Card ><div className="text-xs muted">Pemasukan</div><div className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{flow.data ? rupiah(inc) : <Skeleton className="h-5 w-28" />}</div></Card>
+        <Card ><div className="text-xs muted">Pengeluaran</div><div className="font-bold tabular-nums text-red-600 dark:text-red-400">{flow.data ? rupiah(exp) : <Skeleton className="h-5 w-28" />}</div></Card>
+        <Card ><div className="text-xs muted">Selisih</div><div className={`font-bold tabular-nums ${inc - exp < 0 ? "text-red-600" : ""}`}>{flow.data ? rupiah(inc - exp) : <Skeleton className="h-5 w-28" />}</div></Card>
+        <Card ><div className="text-xs muted">Rasio tabungan</div>{flow.data ? <><div className="font-bold tabular-nums">{inc > 0 ? Math.round(((inc - exp) / inc) * 100) + "%" : "-"}</div><div className="text-xs muted">rata-rata keluar {rupiah(Math.round(exp / months))}/bln</div></> : <Skeleton className="h-5 w-28" />}</Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <h2 className="mb-2 font-bold">Arus kas {group === "day" ? "harian" : "bulanan"}</h2>
-          {flow.data ? <FlowBars data={flow.data} daily={group === "day"} /> : <Loading />}
+          {flow.data ? <FlowBars data={flow.data} daily={group === "day"} /> : <Skeleton className="h-64 w-full" />}
         </Card>
 
         <Card >
@@ -77,12 +78,12 @@ export default function ReportsPage() {
             <h2 className="font-bold">Per kategori</h2>
             <div className="flex gap-1">{(["expense", "income"] as const).map((k) => <Button key={k} size="sm" variant={kind === k ? "default" : "outline"} aria-pressed={kind === k} onClick={() => setKind(k)}>{k === "expense" ? "Keluar" : "Masuk"}</Button>)}</div>
           </div>
-          {!cats.data ? <Loading /> : cats.data.length === 0 ? <Empty title="Tidak ada data" /> : <Donut data={cats.data} />}
+          {!cats.data ? <Skeleton className="mx-auto h-44 w-44 rounded-full" /> : cats.data.length === 0 ? <Empty title="Tidak ada data" /> : <Donut data={cats.data} />}
         </Card>
 
         <Card >
           <h2 className="mb-3 font-bold">Rincian kategori</h2>
-          {!cats.data || cats.data.length === 0 ? <Empty title="Tidak ada data" /> : (
+          {!cats.data ? <Skeleton className="h-40 w-full" /> : cats.data.length === 0 ? <Empty title="Tidak ada data" /> : (
             <Table className="w-full text-sm">
               <TableHeader><TableRow><TableHead className="px-0">Kategori</TableHead><TableHead className="text-right">Jml</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">%</TableHead></TableRow></TableHeader>
               <TableBody >
@@ -96,12 +97,12 @@ export default function ReportsPage() {
 
         <Card >
           <h2 className="mb-2 font-bold">Kekayaan bersih (12 bulan)</h2>
-          {net.data ? <NetLine data={net.data} /> : <Loading />}
+          {net.data ? <NetLine data={net.data} /> : <Skeleton className="h-56 w-full" />}
         </Card>
 
         <Card >
           <h2 className="mb-3 font-bold">10 pengeluaran terbesar</h2>
-          {!top.data || top.data.length === 0 ? <Empty title="Tidak ada data" /> : (
+          {!top.data ? <Skeleton className="h-40 w-full" /> : top.data.length === 0 ? <Empty title="Tidak ada data" /> : (
             <ol className="divide-y divide-slate-100 dark:divide-slate-800">
               {top.data.map((t, i) => (
                 <li key={t.id} className="flex items-center gap-3 py-2 text-sm">
